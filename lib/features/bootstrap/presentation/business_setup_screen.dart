@@ -157,11 +157,12 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                     initialValue: _currencyCode,
                     decoration: const InputDecoration(
                       labelText: 'Moneda principal',
+                      helperText: 'MXN · Peso mexicano  |  USD · Dólar estadounidense',
                       border: OutlineInputBorder(),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'MXN', child: Text('MXN · Peso mexicano')),
-                      DropdownMenuItem(value: 'USD', child: Text('USD · Dólar estadounidense')),
+                      DropdownMenuItem(value: 'MXN', child: Text('MXN')),
+                      DropdownMenuItem(value: 'USD', child: Text('USD')),
                     ],
                     onChanged: (value) {
                       if (value != null) setState(() => _currencyCode = value);

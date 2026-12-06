@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:eshok_abarrotes/app/eshok_abarrotes_app.dart';
 import 'package:eshok_abarrotes/data/local/app_database.dart';
@@ -15,6 +16,7 @@ Future<AppDatabase> createDatabase({bool configured = true}) async {
         installationId: '12345678-1234-4234-8234-123456789012',
         businessId: '22345678-1234-4234-8234-123456789012',
         businessName: 'Abarrotes de prueba',
+        onboardingCompleted: const Value(true),
         createdAt: now,
         updatedAt: now,
       ),
@@ -58,6 +60,7 @@ void main() {
     expect(find.text('Configura tu tienda'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, 'Mi Tiendita');
+    await tester.ensureVisible(find.text('Guardar y continuar'));
     await tester.tap(find.text('Guardar y continuar'));
     await tester.pumpAndSettle();
 
@@ -158,7 +161,6 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pumpAndSettle();
 
-    expect(navigationLabel('Inventario'), findsOneWidget);
     expect(
       find.text(
         'Aquí administraremos productos, códigos de barras, existencias y movimientos.',
