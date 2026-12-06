@@ -9,7 +9,7 @@ class BusinessSettingsRepository {
   final AppDatabase _database;
   static const _uuid = Uuid();
 
-  Future<BusinessSettingsData?> getCurrent() {
+  Future<BusinessSetting?> getCurrent() {
     return (_database.select(_database.businessSettings)
           ..where((row) => row.id.equals(1)))
         .getSingleOrNull();
@@ -36,7 +36,7 @@ class BusinessSettingsRepository {
       businessName: businessName.trim(),
       legalName: Value(_emptyToNull(legalName)),
       taxId: Value(_emptyToNull(taxId)?.toUpperCase()),
-      currencyCode: currencyCode,
+      currencyCode: Value(currencyCode),
       taxEnabled: Value(taxEnabled),
       taxRateBasisPoints: Value(taxRateBasisPoints),
       pricesIncludeTax: Value(pricesIncludeTax),
