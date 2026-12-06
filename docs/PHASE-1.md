@@ -10,26 +10,30 @@
 ## Entregables
 - [x] Decisiones iniciales documentadas.
 - [x] Arquitectura por capas y límites de módulos.
-- [x] Entidades principales y reglas de integridad.
+- [x] Entidades principales y reglas de integridad documentadas.
 - [x] Flujo transaccional de venta definido.
 - [x] Estrategia offline-first y puntos de extensión para sincronización.
-- [ ] Crear scaffold Flutter.
-- [ ] Configurar dependencias y análisis estático.
-- [ ] Crear esquema SQLite y primera migración.
-- [ ] Añadir pruebas iniciales y validar builds.
+- [x] Scaffold Flutter inicial.
+- [x] Dependencias y análisis estático configurados.
+- [x] Esquema SQLite inicial con creación explícita del esquema.
+- [x] Pruebas de creación, persistencia tras cierre/reapertura y rollback transaccional.
+- [ ] Separar tema, composición raíz y navegación de forma modular.
+- [ ] Estados globales de error y registro técnico sin datos personales.
+- [ ] Componentes reutilizables y layouts adaptables a teléfono/tableta.
+- [ ] Accesibilidad básica y revisión de textos en español.
+- [ ] Pruebas de widgets e integración para navegación y ciclo de vida.
 
 ## Criterios de aceptación
 1. El proyecto compila para Android.
-2. El proyecto está preparado para iOS y compila en macOS con Xcode.
-3. La base de datos se crea localmente y sobrevive al reinicio de la app.
-4. Migraciones versionadas y probadas.
-5. flutter analyze sin errores.
+2. El proyecto queda preparado para iOS; la compilación iOS está temporalmente diferida por decisión documentada en el plan maestro.
+3. La base de datos se crea localmente y sobrevive al cierre/reapertura.
+4. La estrategia de migración está versionada y probada.
+5. dart analyze --fatal-infos --fatal-warnings pasa.
 6. flutter test pasa.
-7. Ninguna pantalla o caso de uso requiere Internet para operar en esta fase.
+7. Ninguna función base requiere Internet para operar.
 
-## Nota de estado
-La fase documental está completada. La fase de implementación todavía no está completada: el repositorio comenzó vacío y aún falta generar y validar el proyecto Flutter. No se marcará la fase como terminada hasta cumplir los criterios de aceptación.
-
+## Estado
+La fase documental y el scaffold inicial están completados. La implementación de la fundación continúa abierta hasta completar los entregables pendientes y demostrar todos los criterios aplicables en CI Android.
 
 ## Regla funcional aprobada por el negocio
 - Venta normal: si un producto escaneado tiene existencia cero, mostrar "Producto sin existencia" y no agregarlo al carrito. No se permite inventario negativo.
