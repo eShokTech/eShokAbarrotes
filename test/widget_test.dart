@@ -1,6 +1,37 @@
+import 'package:drift/native.dart';
 import 'package:eshok_abarrotes/app/eshok_abarrotes_app.dart';
+import 'package:eshok_abarrotes/data/local/app_database.dart';
+import 'package:eshok_abarrotes/data/local/app_database_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+Future<AppDatabase> createDatabase({bool configured = true}) async {
+  final database = AppDatabase.forTesting(NativeDatabase.memory());
+  if (configured) {
+    final now = DateTime.utc(2026, 12, 6);
+    await database.into(database.businessSettings).insert(
+      BusinessSettingsCompanion.insert(
+        installationId: '12345678-1234-4234-8234-123456789012',
+        businessId: '22345678-1234-4234-8234-123456789012',
+        businessName: 'Abarrotes de prueba',
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
+  return database;
+}
+
+Future<void> pumpApp(WidgetTester tester, AppDatabase database) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [appDatabaseProvider.overrideWithValue(database)],
+      child: const EShokAbarrotesApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   Finder navigationLabel(String label) {
@@ -15,14 +46,38 @@ void main() {
     );
   }
 
+  testWidgets('una instalación nueva solicita configurar la tienda', (
+    tester,
+  ) async {
+    final database = await createDatabase(configured: false);
+    addTearDown(database.close);
+
+    await pumpApp(tester, database);
+
+    expect(find.text('¡Vamos a preparar tu negocio!'), findsOneWidget);
+    expect(find.text('Configura tu tienda'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Mi Tiendita');
+    await tester.tap(find.text('Guardar y continuar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('VENTAS DE HOY'), findsOneWidget);
+    final settings = await database.select(database.businessSettings).getSingle();
+    expect(settings.businessName, 'Mi Tiendita');
+    expect(settings.onboardingCompleted, isTrue);
+    expect(settings.installationId, isNotEmpty);
+    expect(settings.businessId, isNotEmpty);
+  });
+
   testWidgets('muestra inicio y permite navegar en teléfono', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final database = await createDatabase();
+    addTearDown(database.close);
 
-    await tester.pumpWidget(const EShokAbarrotesApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester, database);
 
     expect(find.text('eShokAbarrotes'), findsOneWidget);
     expect(find.text('VENTAS DE HOY'), findsOneWidget);
@@ -60,9 +115,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final database = await createDatabase();
+    addTearDown(database.close);
 
-    await tester.pumpWidget(const EShokAbarrotesApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester, database);
 
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
@@ -80,9 +136,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final database = await createDatabase();
+    addTearDown(database.close);
 
-    await tester.pumpWidget(const EShokAbarrotesApp());
-    await tester.pumpAndSettle();
+    await pumpApp(tester, database);
 
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
@@ -109,5 +166,4 @@ void main() {
       findsOneWidget,
     );
   });
-
 }

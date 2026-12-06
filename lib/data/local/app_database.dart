@@ -51,7 +51,7 @@ class SaleLines extends Table {
 }
 
 class BusinessSettings extends Table {
-  IntColumn get id => integer()();
+  IntColumn get id => integer().withDefault(const Constant(1))();
   TextColumn get installationId => text().withLength(min: 36, max: 36)();
   TextColumn get businessId => text().withLength(min: 36, max: 36)();
   TextColumn get businessName => text().withLength(min: 1, max: 120)();
