@@ -55,6 +55,9 @@ jobs:
       - name: Generar código Drift
         run: dart run build_runner build --delete-conflicting-outputs
 
+      - name: Verificar formato
+        run: dart format --output=none --set-exit-if-changed lib test
+
       - name: Análisis estricto
         run: dart analyze --fatal-infos --fatal-warnings
 
@@ -68,6 +71,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eshok-abarrotes-android-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            pubspec.lock
           if-no-files-found: error
           retention-days: 3

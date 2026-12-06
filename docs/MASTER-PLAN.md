@@ -196,7 +196,7 @@ Trabajo:
 - Generar carpetas nativas Android/iOS.
 - Definir matriz de versiones mínimas.
 
-**Aceptación:** CI verde; análisis sin errores/warnings/deprecations; pruebas verdes; APK de prueba generado; proyecto iOS validado en macOS; sin paquetes EOL no justificados; toolchain y lockfile fijados.
+**Aceptación:** CI Android verde; análisis sin errores/warnings/deprecations; pruebas verdes; APK de prueba generado; sin paquetes EOL no justificados; toolchain y lockfile fijados. La validación iOS queda diferida temporalmente por decisión de alcance del 2026-12-06 y deberá reactivarse antes de una entrega iOS.
 
 ### Fase 1. Fundación de aplicación
 **Objetivo:** aplicación ejecutable con arquitectura definitiva.
@@ -306,7 +306,8 @@ No avanzar con fallos bloqueantes. Toda excepción debe documentar motivo, impac
 ## 9. CI/CD
 
 Workflows previstos:
-- CI: formato, análisis, pruebas, generación de código, build Android y validación iOS en macOS.
+- CI activo: formato, análisis, pruebas, generación de código y build Android.
+- CI iOS en macOS: diferido temporalmente; no bloquea el ciclo Android actual.
 - Build de pruebas: artefactos Android internos e iOS por TestFlight.
 - Release: manifiestos, notas en español, hashes, firmas y artefactos por canal.
 - Auditoría: dependencias obsoletas, vulnerabilidades y licencias.
@@ -325,3 +326,4 @@ Este archivo es la referencia rectora. Todo cambio de alcance, orden, tecnologí
 
 ### Registro
 - 2026-12-06: plan maestro inicial; arquitectura modular, bootstrap seguro, biometría nativa, contratos App Manager desde el inicio y actualizaciones GitHub por canal respetando las restricciones de iOS.
+- 2026-12-06: se difiere temporalmente la validación automatizada de iOS para concentrar CI y correcciones en Android. El soporte iOS permanece como objetivo del producto, pero no forma parte del gate actual.

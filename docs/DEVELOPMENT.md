@@ -35,6 +35,7 @@ Las versiones están alineadas con la guía oficial de instalación de Drift par
 - `drift: 2.35.4`
 - `drift_flutter: 0.3.1`
 - `drift_dev: 2.35.3`
+- `intl: 0.20.3` (requerido por `material_ui` y el paquete de localizaciones del SDK)
 - `build_runner: 2.16.2`
 
 No actualizar una de estas dependencias de forma aislada. Revisar primero la matriz de compatibilidad publicada por Drift y ejecutar toda la validación Android.
