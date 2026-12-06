@@ -160,9 +160,20 @@ void main() {
     await tester.scrollUntilVisible(
       saveButton,
       300,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.descendant(
+        of: find.byType(ListView),
+        matching: find.byType(Scrollable),
+      ).first,
     );
     expect(saveButton, findsOneWidget);
+    await tester.ensureVisible(saveButton);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(saveButton).overlaps(
+        tester.getRect(find.byType(Scaffold).last),
+      ),
+      isTrue,
+    );
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
