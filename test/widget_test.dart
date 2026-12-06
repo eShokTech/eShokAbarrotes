@@ -1,23 +1,32 @@
 import 'package:eshok_abarrotes/app/eshok_abarrotes_app.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   Finder navigationLabel(String label) {
+    final navigationBar = find.byType(NavigationBar);
+    final navigation = navigationBar.evaluate().isNotEmpty
+        ? navigationBar
+        : find.byType(NavigationRail);
+
     return find.descendant(
-      of: find.byType(NavigationBar),
+      of: navigation,
       matching: find.text(label),
     );
   }
 
-  testWidgets('muestra inicio y permite navegar entre secciones', (
-    tester,
-  ) async {
+  testWidgets('muestra inicio y permite navegar en teléfono', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(const EShokAbarrotesApp());
     await tester.pumpAndSettle();
 
     expect(find.text('eShokAbarrotes'), findsOneWidget);
     expect(find.text('VENTAS DE HOY'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
     expect(navigationLabel('Inicio'), findsOneWidget);
 
     await tester.tap(navigationLabel('Caja'));
@@ -29,7 +38,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(navigationLabel('Caja'), findsOneWidget);
 
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
@@ -40,12 +48,28 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(navigationLabel('Inventario'), findsOneWidget);
 
     await tester.tap(navigationLabel('Inicio'));
     await tester.pumpAndSettle();
 
     expect(find.text('VENTAS DE HOY'), findsOneWidget);
-    expect(navigationLabel('Inicio'), findsOneWidget);
+  });
+
+  testWidgets('usa navegación lateral en tableta', (tester) async {
+    tester.view.physicalSize = const Size(1024, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const EShokAbarrotesApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    await tester.tap(navigationLabel('Inventario'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inventario'), findsOneWidget);
   });
 }

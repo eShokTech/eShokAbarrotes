@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class AppErrorScreen extends StatelessWidget {
-  const AppErrorScreen({this.message, super.key});
-
-  final String? message;
+  const AppErrorScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +16,7 @@ class AppErrorScreen extends StatelessWidget {
                 Icons.error_outline_rounded,
                 size: 48,
                 color: Color(0xFFB3261E),
+                semanticLabel: 'Error',
               ),
               const SizedBox(height: 16),
               const Text(
@@ -27,17 +26,9 @@ class AppErrorScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Regresa al inicio e inténtalo de nuevo.',
+                'Regresa al inicio e inténtalo de nuevo. El detalle técnico se guardó en el registro local.',
                 textAlign: TextAlign.center,
               ),
-              if (message != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  message!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11, color: Colors.black54),
-                ),
-              ],
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => Navigator.of(context).maybePop(),

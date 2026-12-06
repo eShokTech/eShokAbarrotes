@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/widgets/app_content.dart';
+
 class CashScreen extends StatelessWidget {
   const CashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const _ModulePlaceholder(
-      icon: Icons.point_of_sale_rounded,
-      title: 'Caja',
-      description:
-          'Aquí construiremos el punto de venta, el carrito, los pagos y los cortes de caja.',
+    return AppContent(
+      child: const _ModulePlaceholder(
+        icon: Icons.point_of_sale_rounded,
+        title: 'Caja',
+        description:
+            'Aquí construiremos el punto de venta, el carrito, los pagos y los cortes de caja.',
+      ),
     );
   }
 }

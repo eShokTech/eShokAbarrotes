@@ -19,11 +19,14 @@
 - [x] Pruebas de creación, persistencia tras cierre/reapertura y rollback transaccional.
 - [x] Tema visual extraído a módulo independiente.
 - [x] Navegación declarativa con rutas separadas para Inicio, Caja e Inventario.
-- [x] Pantalla de error de navegación en español.
-- [x] Prueba de navegación entre las tres secciones.
-- [ ] Estados globales de error y registro técnico sin datos personales.
-- [ ] Componentes reutilizables y layouts adaptables a teléfono/tableta.
-- [ ] Accesibilidad básica y revisión final de textos en español.
+- [x] Pantalla de error de navegación en español, sin exponer detalles técnicos al usuario.
+- [x] Registro técnico local de errores sin datos personales.
+- [x] Componentes compartidos para limitar ancho y centrar contenido.
+- [x] Navegación inferior en teléfono y lateral en pantallas amplias.
+- [x] Pruebas de navegación en tamaños de teléfono y tableta.
+- [x] Etiquetas semánticas en indicadores y accesos principales.
+- [ ] Revisión de accesibilidad con lector de pantalla en dispositivos reales.
+- [ ] Pruebas de integración de ciclo de vida y restauración de estado.
 
 ## Criterios de aceptación
 1. El proyecto compila para Android.
@@ -32,10 +35,12 @@
 4. La estrategia de migración está versionada y probada.
 5. dart analyze --fatal-infos --fatal-warnings pasa.
 6. flutter test pasa.
-7. Ninguna función base requiere Internet para operar.
+7. La navegación y el contenido se adaptan a teléfono y tableta.
+8. Los errores técnicos se registran sin mostrar stack traces al usuario.
+9. Ninguna función base requiere Internet para operar.
 
 ## Estado
-La fase documental y el scaffold inicial están completados. La implementación de la fundación continúa abierta hasta completar los entregables pendientes y demostrar todos los criterios aplicables en CI Android.
+La Fase 1 sigue abierta hasta completar revisión de accesibilidad con lector de pantalla y pruebas de integración de ciclo de vida/restauración. No declarar terminada únicamente por pasar el CI.
 
 ## Regla funcional aprobada por el negocio
 - Venta normal: si un producto escaneado tiene existencia cero, mostrar "Producto sin existencia" y no agregarlo al carrito. No se permite inventario negativo.

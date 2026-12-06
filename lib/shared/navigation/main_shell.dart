@@ -8,64 +8,107 @@ class MainShell extends StatelessWidget {
 
   static const _titles = ['Inicio', 'Caja', 'Inventario'];
 
+  void _selectBranch(int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+  }
+
+  List<NavigationDestination> get _bottomDestinations => const [
+    NavigationDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: 'Inicio',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.point_of_sale_outlined),
+      selectedIcon: Icon(Icons.point_of_sale),
+      label: 'Caja',
+    ),
+    NavigationDestination(
+      icon: Icon(Icons.inventory_2_outlined),
+      selectedIcon: Icon(Icons.inventory_2),
+      label: 'Inventario',
+    ),
+  ];
+
+  List<NavigationRailDestination> get _railDestinations => const [
+    NavigationRailDestination(
+      icon: Icon(Icons.home_outlined),
+      selectedIcon: Icon(Icons.home),
+      label: Text('Inicio'),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.point_of_sale_outlined),
+      selectedIcon: Icon(Icons.point_of_sale),
+      label: Text('Caja'),
+    ),
+    NavigationRailDestination(
+      icon: Icon(Icons.inventory_2_outlined),
+      selectedIcon: Icon(Icons.inventory_2),
+      label: Text('Inventario'),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final currentIndex = navigationShell.currentIndex;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'eShokAbarrotes',
-              style: TextStyle(fontWeight: FontWeight.w800),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 720;
+        final isExtended = constraints.maxWidth >= 1000;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'eShokAbarrotes',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  _titles[currentIndex],
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              _titles[currentIndex],
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.black54,
+            actions: [
+              IconButton(
+                tooltip: 'Notificaciones',
+                onPressed: () {},
+                icon: const Icon(Icons.notifications_none_rounded),
               ),
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Notificaciones',
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_none_rounded),
+              const SizedBox(width: 8),
+            ],
           ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Inicio',
+          body: Row(
+            children: [
+              if (isWide)
+                NavigationRail(
+                  extended: isExtended,
+                  labelType: NavigationRailLabelType.all,
+                  selectedIndex: currentIndex,
+                  onDestinationSelected: _selectBranch,
+                  destinations: _railDestinations,
+                ),
+              Expanded(child: navigationShell),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.point_of_sale_outlined),
-            selectedIcon: Icon(Icons.point_of_sale),
-            label: 'Caja',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2),
-            label: 'Inventario',
-          ),
-        ],
-      ),
+          bottomNavigationBar: isWide
+              ? null
+              : NavigationBar(
+                  selectedIndex: currentIndex,
+                  onDestinationSelected: _selectBranch,
+                  destinations: _bottomDestinations,
+                ),
+        );
+      },
     );
   }
 }

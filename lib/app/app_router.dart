@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import '../core/logging/app_logger.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/inventory/inventory_screen.dart';
@@ -41,7 +42,11 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
   ],
-  errorBuilder: (context, state) => AppErrorScreen(
-    message: state.error?.toString(),
-  ),
+  errorBuilder: (context, state) {
+    final error = state.error;
+    if (error != null) {
+      AppLogger.error('navegacion', error, StackTrace.current);
+    }
+    return const AppErrorScreen();
+  },
 );
