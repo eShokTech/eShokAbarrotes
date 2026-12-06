@@ -52,3 +52,7 @@
 - No declarar una función terminada solo porque la pantalla exista.
 - No mezclar funcionalidades futuras con la fase activa.
 - Mantener los textos visibles de la aplicación en español.
+
+
+## Regla transversal de ventas e inventario
+La venta normal nunca permite vender un producto inventariable con existencia cero; debe mostrar "Producto sin existencia". La venta común es un flujo separado para conceptos sin inventario, con descripción, cantidad y precio, que registra ingresos y caja sin crear productos ni modificar existencias.
