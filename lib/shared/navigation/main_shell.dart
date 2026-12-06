@@ -92,7 +92,9 @@ class MainShell extends StatelessWidget {
               if (isWide)
                 NavigationRail(
                   extended: isExtended,
-                  labelType: NavigationRailLabelType.all,
+                  labelType: isExtended
+                      ? NavigationRailLabelType.none
+                      : NavigationRailLabelType.all,
                   selectedIndex: currentIndex,
                   onDestinationSelected: _selectBranch,
                   destinations: _railDestinations,
