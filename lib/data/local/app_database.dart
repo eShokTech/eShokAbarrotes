@@ -75,6 +75,10 @@ class BusinessSettings extends Table {
       integer().withDefault(const Constant(0))();
   TextColumn get updateChannel =>
       text().withDefault(const Constant('stable'))();
+  TextColumn get appManagerStatus =>
+      text().withDefault(const Constant('not_linked'))();
+  TextColumn get appManagerInstanceId => text().nullable()();
+  DateTimeColumn get appManagerLinkedAt => dateTime().nullable()();
   BoolColumn get onboardingCompleted =>
       boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
@@ -105,7 +109,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -114,12 +118,20 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
+        // La tabla se crea con el esquema actual, incluidas las columnas
+        // regionales y de App Manager. No deben agregarse dos veces.
         await migrator.createTable(businessSettings);
-      }
-      if (from < 3) {
+      } else if (from < 3) {
         await migrator.addColumn(businessSettings, businessSettings.localeCode);
         await migrator.addColumn(businessSettings, businessSettings.defaultUnit);
+      }
+      if (from < 3) {
         await migrator.createTable(settingsAuditLogs);
+      }
+      if (from >= 2 && from < 4) {
+        await migrator.addColumn(businessSettings, businessSettings.appManagerStatus);
+        await migrator.addColumn(businessSettings, businessSettings.appManagerInstanceId);
+        await migrator.addColumn(businessSettings, businessSettings.appManagerLinkedAt);
       }
     },
     beforeOpen: (details) async {

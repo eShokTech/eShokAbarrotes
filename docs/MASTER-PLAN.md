@@ -65,3 +65,5 @@
 - 2026-12-06: CI iOS temporalmente diferido para concentrar validación en Android; el objetivo multiplataforma no se elimina.
 - 2026-12-06: iniciado bootstrap Fase 2 con tabla de configuración, migración Drift v1→v2, repositorio UUID y asistente de primer inicio.
 - 2026-12-06: añadido esquema 3 con preferencias regionales y tabla de auditoría; pantalla de ajustes permite editar sin regenerar UUID.
+
+- 2026-12-06: esquema 4 agrega canal de actualizaciones y estado de vinculación local con App Manager; se implementa restablecimiento seguro sin borrar datos operativos ni IDs, se valida configuración en repositorio y se corrige migración desde esquema 1.

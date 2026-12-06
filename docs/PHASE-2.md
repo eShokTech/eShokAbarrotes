@@ -27,6 +27,11 @@ Identificar y configurar cada instalación antes de permitir el acceso a las fun
 - [x] Pantalla de ajustes para modificar configuración después del primer inicio.
 - [x] Zona horaria, formato regional, precisión y unidad predeterminada configurables.
 - [x] Registro transaccional de cambios de configuración.
+- [x] Canal de actualizaciones seleccionable, persistente y auditado (estable, beta y desarrollo).
+- [x] Estado local de vinculación con App Manager preparado, sin simular una conexión remota inexistente.
+- [x] Restablecimiento confirmado que conserva productos, ventas, partidas, auditoría e identificadores.
+- [x] Validación de datos en el repositorio, además de la interfaz.
+- [x] Corrección de migración para no duplicar columnas al crear desde esquema 1.
 - [ ] Prueba de migración desde archivo SQLite real de esquema 2.
 - [ ] Prueba de restauración después de terminar el proceso Android.
 
@@ -41,4 +46,4 @@ Identificar y configurar cada instalación antes de permitir el acceso a las fun
 8. Análisis estricto, pruebas y APK Android pasan.
 
 ## Estado
-Implementación de ajustes y auditoría en curso. No cerrar la fase hasta validar una migración real desde esquema 2, restauración tras reinicio de proceso y funcionamiento físico en Android.
+Implementación funcional completada; cierre sujeto a CI Android verde, prueba de migración SQLite real, persistencia tras reinicio y revisión en dispositivo.

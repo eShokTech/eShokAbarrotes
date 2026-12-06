@@ -33,6 +33,8 @@ class BusinessSettingsScreen extends ConsumerWidget {
             quantityDecimalPlaces: value.quantityDecimalPlaces,
             taxEnabled: value.taxEnabled,
             pricesIncludeTax: value.pricesIncludeTax,
+            updateChannel: value.updateChannel,
+            appManagerStatus: value.appManagerStatus,
           );
         },
       ),
@@ -53,6 +55,8 @@ class _BusinessSettingsForm extends ConsumerStatefulWidget {
     required this.quantityDecimalPlaces,
     required this.taxEnabled,
     required this.pricesIncludeTax,
+    required this.updateChannel,
+    required this.appManagerStatus,
   });
 
   final String businessName;
@@ -66,6 +70,8 @@ class _BusinessSettingsForm extends ConsumerStatefulWidget {
   final int quantityDecimalPlaces;
   final bool taxEnabled;
   final bool pricesIncludeTax;
+  final String updateChannel;
+  final String appManagerStatus;
 
   @override
   ConsumerState<_BusinessSettingsForm> createState() =>
@@ -89,6 +95,7 @@ class _BusinessSettingsFormState
   late int _quantityDecimals = widget.quantityDecimalPlaces;
   late bool _taxEnabled = widget.taxEnabled;
   late bool _pricesIncludeTax = widget.pricesIncludeTax;
+  late String _updateChannel = widget.updateChannel;
   bool _saving = false;
   String? _error;
 
@@ -103,7 +110,10 @@ class _BusinessSettingsFormState
 
   int? _taxRateToBasisPoints(String value) {
     final normalized = value.trim();
-    if (!RegExp(r'^\\d{1,3}$').hasMatch(normalized)) return null;
+    if (normalized.isEmpty || normalized.length > 3 ||
+        !normalized.codeUnits.every((digit) => digit >= 48 && digit <= 57)) {
+      return null;
+    }
     final percent = int.tryParse(normalized);
     if (percent == null || percent > 100) return null;
     return percent * 100;
@@ -129,6 +139,7 @@ class _BusinessSettingsFormState
         localeCode: _locale,
         quantityDecimalPlaces: _quantityDecimals,
         defaultUnit: _unit,
+        updateChannel: _updateChannel,
       );
       ref.invalidate(currentBusinessSettingsProvider);
       if (mounted) context.pop();
@@ -252,6 +263,16 @@ class _BusinessSettingsFormState
                   },
                   onChanged: (value) => setState(() => _unit = value),
                 ),
+                _dropdown<String>(
+                  label: 'Canal de actualizaciones',
+                  value: _updateChannel,
+                  values: const {
+                    'stable': 'Estable · Recomendado',
+                    'beta': 'Beta · Funciones en prueba',
+                    'development': 'Desarrollo · Versiones internas',
+                  },
+                  onChanged: (value) => setState(() => _updateChannel = value),
+                ),
                 const SizedBox(height: 22),
                 const Text(
                   'Impuestos',
@@ -284,6 +305,22 @@ class _BusinessSettingsFormState
                         setState(() => _pricesIncludeTax = value),
                   ),
                 ],
+                const SizedBox(height: 22),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(children: [Icon(Icons.devices_other_outlined), SizedBox(width: 10), Text('eShok App Manager', style: TextStyle(fontWeight: FontWeight.w800))]),
+                        const SizedBox(height: 8),
+                        Text(widget.appManagerStatus == 'linked' ? 'Esta instalación está vinculada.' : 'Estado: Sin vincular', style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 4),
+                        const Text('La identidad local está preparada para la integración. La vinculación y administración remota se habilitarán en una fase posterior.'),
+                      ],
+                    ),
+                  ),
+                ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(_error!, style: const TextStyle(color: Colors.red)),
@@ -300,12 +337,46 @@ class _BusinessSettingsFormState
                       : const Icon(Icons.save_outlined),
                   label: Text(_saving ? 'Guardando...' : 'Guardar cambios'),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : _confirmReset,
+                  icon: const Icon(Icons.restart_alt_rounded),
+                  label: const Text('Restablecer configuración inicial'),
+                ),
+                const SizedBox(height: 16),
+                const Text('Este restablecimiento conserva productos, ventas, partidas, auditoría e identificadores. Solo reinicia los ajustes y vuelve a mostrar el asistente.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.black54)),
+
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Future<void> _confirmReset() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Restablecer la configuración?'),
+        content: const Text('Volverá a aparecer el asistente. Tus productos, ventas e historial no se eliminarán.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Restablecer')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() { _saving = true; _error = null; });
+    try {
+      await ref.read(businessSettingsRepositoryProvider).resetToSetup();
+      ref.invalidate(currentBusinessSettingsProvider);
+      if (mounted) context.go('/configuracion-inicial');
+    } catch (_) {
+      if (mounted) setState(() => _error = 'No pudimos restablecer la configuración. Tus datos siguen intactos.');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Widget _dropdown<T>({

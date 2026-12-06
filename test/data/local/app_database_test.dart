@@ -83,6 +83,66 @@ void main() {
     await database.close();
   });
 
+  test('actualiza el canal de actualizaciones y audita el cambio', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final repository = BusinessSettingsRepository(database);
+    await repository.save(
+      businessName: 'Tienda de prueba',
+      currencyCode: 'MXN',
+      taxEnabled: false,
+      taxRateBasisPoints: 0,
+      pricesIncludeTax: true,
+    );
+    await repository.save(
+      businessName: 'Tienda de prueba',
+      currencyCode: 'MXN',
+      taxEnabled: false,
+      taxRateBasisPoints: 0,
+      pricesIncludeTax: true,
+      updateChannel: 'beta',
+    );
+    final settings = await repository.getCurrent();
+    final audit = await database.select(database.settingsAuditLogs).get();
+    expect(settings!.updateChannel, 'beta');
+    expect(audit.map((entry) => entry.settingKey), contains('updateChannel'));
+    await database.close();
+  });
+
+  test('restablece ajustes sin borrar productos ni identificadores', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final repository = BusinessSettingsRepository(database);
+    await repository.save(
+      businessName: 'Tienda de prueba',
+      currencyCode: 'MXN',
+      taxEnabled: false,
+      taxRateBasisPoints: 0,
+      pricesIncludeTax: true,
+      updateChannel: 'beta',
+    );
+    final before = await repository.getCurrent();
+    await database.into(database.products).insert(
+      ProductsCompanion.insert(
+        id: 'kept-product',
+        name: 'Producto conservado',
+        priceCents: 2500,
+        createdAt: DateTime.utc(2026, 12, 6),
+        updatedAt: DateTime.utc(2026, 12, 6),
+      ),
+    );
+    await repository.resetToSetup();
+    final after = await repository.getCurrent();
+    final products = await database.select(database.products).get();
+    expect(after!.onboardingCompleted, isFalse);
+    expect(after.businessName, 'Mi tienda');
+    expect(after.updateChannel, 'stable');
+    expect(after.installationId, before!.installationId);
+    expect(after.businessId, before.businessId);
+    expect(products, hasLength(1));
+    expect(products.single.id, 'kept-product');
+    expect(await database.select(database.settingsAuditLogs).get(), isNotEmpty);
+    await database.close();
+  });
+
   test('guarda la configuración del negocio en la base local', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     final repository = BusinessSettingsRepository(database);
