@@ -21,7 +21,19 @@ class BusinessSettingsScreen extends ConsumerWidget {
           if (value == null) {
             return const Center(child: Text('Configura primero tu tienda.'));
           }
-          return _BusinessSettingsForm(settings: value);
+          return _BusinessSettingsForm(
+            businessName: value.businessName,
+            legalName: value.legalName ?? '',
+            taxId: value.taxId ?? '',
+            taxRateBasisPoints: value.taxRateBasisPoints,
+            currencyCode: value.currencyCode,
+            timezoneId: value.timezoneId,
+            localeCode: value.localeCode,
+            defaultUnit: value.defaultUnit,
+            quantityDecimalPlaces: value.quantityDecimalPlaces,
+            taxEnabled: value.taxEnabled,
+            pricesIncludeTax: value.pricesIncludeTax,
+          );
         },
       ),
     );
@@ -29,9 +41,31 @@ class BusinessSettingsScreen extends ConsumerWidget {
 }
 
 class _BusinessSettingsForm extends ConsumerStatefulWidget {
-  const _BusinessSettingsForm({required this.settings});
+  const _BusinessSettingsForm({
+    required this.businessName,
+    required this.legalName,
+    required this.taxId,
+    required this.taxRateBasisPoints,
+    required this.currencyCode,
+    required this.timezoneId,
+    required this.localeCode,
+    required this.defaultUnit,
+    required this.quantityDecimalPlaces,
+    required this.taxEnabled,
+    required this.pricesIncludeTax,
+  });
 
-  final BusinessSetting settings;
+  final String businessName;
+  final String legalName;
+  final String taxId;
+  final int taxRateBasisPoints;
+  final String currencyCode;
+  final String timezoneId;
+  final String localeCode;
+  final String defaultUnit;
+  final int quantityDecimalPlaces;
+  final bool taxEnabled;
+  final bool pricesIncludeTax;
 
   @override
   ConsumerState<_BusinessSettingsForm> createState() =>
@@ -41,26 +75,20 @@ class _BusinessSettingsForm extends ConsumerStatefulWidget {
 class _BusinessSettingsFormState
     extends ConsumerState<_BusinessSettingsForm> {
   late final _formKey = GlobalKey<FormState>();
-  late final _businessName = TextEditingController(
-    text: widget.settings.businessName,
-  );
-  late final _legalName = TextEditingController(
-    text: widget.settings.legalName ?? '',
-  );
-  late final _taxId = TextEditingController(
-    text: widget.settings.taxId ?? '',
-  );
+  late final _businessName = TextEditingController(text: widget.businessName);
+  late final _legalName = TextEditingController(text: widget.legalName);
+  late final _taxId = TextEditingController(text: widget.taxId);
   late final _taxRate = TextEditingController(
-    text: (widget.settings.taxRateBasisPoints / 100).toStringAsFixed(0),
+    text: (widget.taxRateBasisPoints / 100).toStringAsFixed(0),
   );
 
-  late String _currency = widget.settings.currencyCode;
-  late String _timezone = widget.settings.timezoneId;
-  late String _locale = widget.settings.localeCode;
-  late String _unit = widget.settings.defaultUnit;
-  late int _quantityDecimals = widget.settings.quantityDecimalPlaces;
-  late bool _taxEnabled = widget.settings.taxEnabled;
-  late bool _pricesIncludeTax = widget.settings.pricesIncludeTax;
+  late String _currency = widget.currencyCode;
+  late String _timezone = widget.timezoneId;
+  late String _locale = widget.localeCode;
+  late String _unit = widget.defaultUnit;
+  late int _quantityDecimals = widget.quantityDecimalPlaces;
+  late bool _taxEnabled = widget.taxEnabled;
+  late bool _pricesIncludeTax = widget.pricesIncludeTax;
   bool _saving = false;
   String? _error;
 
@@ -75,7 +103,7 @@ class _BusinessSettingsFormState
 
   int? _taxRateToBasisPoints(String value) {
     final normalized = value.trim();
-    if (!RegExp(r'^\d{1,3}$').hasMatch(normalized)) return null;
+    if (!RegExp(r'^\\d{1,3}$').hasMatch(normalized)) return null;
     final percent = int.tryParse(normalized);
     if (percent == null || percent > 100) return null;
     return percent * 100;
@@ -169,14 +197,20 @@ class _BusinessSettingsFormState
                 _dropdown<String>(
                   label: 'Moneda',
                   value: _currency,
-                  values: const {'MXN': 'MXN · Peso mexicano', 'USD': 'USD · Dólar estadounidense'},
+                  values: const {
+                    'MXN': 'MXN · Peso mexicano',
+                    'USD': 'USD · Dólar estadounidense',
+                  },
                   onChanged: (value) => setState(() => _currency = value),
                 ),
                 const SizedBox(height: 12),
                 _dropdown<String>(
                   label: 'Formato regional',
                   value: _locale,
-                  values: const {'es_MX': 'Español (México)', 'en_US': 'Inglés (Estados Unidos)'},
+                  values: const {
+                    'es_MX': 'Español (México)',
+                    'en_US': 'Inglés (Estados Unidos)',
+                  },
                   onChanged: (value) => setState(() => _locale = value),
                 ),
                 const SizedBox(height: 12),
@@ -196,8 +230,13 @@ class _BusinessSettingsFormState
                 _dropdown<int>(
                   label: 'Decimales para cantidades',
                   value: _quantityDecimals,
-                  values: const {0: '0 · Piezas enteras', 2: '2 · Dos decimales', 3: '3 · Tres decimales'},
-                  onChanged: (value) => setState(() => _quantityDecimals = value),
+                  values: const {
+                    0: '0 · Piezas enteras',
+                    2: '2 · Dos decimales',
+                    3: '3 · Tres decimales',
+                  },
+                  onChanged: (value) =>
+                      setState(() => _quantityDecimals = value),
                 ),
                 const SizedBox(height: 12),
                 _dropdown<String>(
@@ -232,7 +271,8 @@ class _BusinessSettingsFormState
                       labelText: 'Tasa de impuesto (%)',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) => _taxRateToBasisPoints(value ?? '') == null
+                    validator: (value) =>
+                        _taxRateToBasisPoints(value ?? '') == null
                         ? 'Usa un porcentaje entero entre 0 y 100'
                         : null,
                   ),
