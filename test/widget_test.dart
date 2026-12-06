@@ -157,12 +157,12 @@ void main() {
       'Tienda actualizada',
     );
     final saveButton = find.text('Guardar cambios');
-    expect(saveButton, findsOneWidget);
     await tester.scrollUntilVisible(
       saveButton,
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    expect(saveButton, findsOneWidget);
     await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
