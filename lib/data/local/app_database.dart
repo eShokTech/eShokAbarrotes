@@ -26,7 +26,7 @@ class Products extends Table {
 
 class Sales extends Table {
   TextColumn get id => text()();
-  TextColumn get saleType => text()(); // inventory | common
+  TextColumn get saleType => text()();
   IntColumn get subtotalCents => integer()();
   IntColumn get totalCents => integer()();
   TextColumn get status => text().withDefault(const Constant('completed'))();
@@ -50,20 +50,55 @@ class SaleLines extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Products, Sales, SaleLines])
+class BusinessSettings extends Table {
+  IntColumn get id => integer()();
+  TextColumn get installationId => text().withLength(min: 36, max: 36)();
+  TextColumn get businessId => text().withLength(min: 36, max: 36)();
+  TextColumn get businessName => text().withLength(min: 1, max: 120)();
+  TextColumn get legalName => text().nullable()();
+  TextColumn get taxId => text().nullable()();
+  TextColumn get currencyCode =>
+      text().withLength(min: 3, max: 3).withDefault(const Constant('MXN'))();
+  TextColumn get timezoneId =>
+      text().withDefault(const Constant('local'))();
+  BoolColumn get taxEnabled =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get taxRateBasisPoints =>
+      integer().withDefault(const Constant(0))();
+  BoolColumn get pricesIncludeTax =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get quantityDecimalPlaces =>
+      integer().withDefault(const Constant(0))();
+  TextColumn get updateChannel =>
+      text().withDefault(const Constant('stable'))();
+  BoolColumn get onboardingCompleted =>
+      boolean().withDefault(const Constant(false))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Products, Sales, SaleLines, BusinessSettings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
-  /// Constructor para pruebas de integración con una base aislada.
+  /// Constructor para pruebas con una base aislada.
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(businessSettings);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

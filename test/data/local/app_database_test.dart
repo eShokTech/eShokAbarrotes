@@ -25,6 +25,7 @@ void main() {
     expect(await database.select(database.products).get(), isEmpty);
     expect(await database.select(database.sales).get(), isEmpty);
     expect(await database.select(database.saleLines).get(), isEmpty);
+    expect(await database.select(database.businessSettings).get(), isEmpty);
 
     await database.close();
   });
@@ -77,6 +78,31 @@ void main() {
     );
 
     expect(await database.select(database.products).get(), isEmpty);
+    await database.close();
+  });
+
+  test('guarda la configuración del negocio en la base local', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final now = DateTime.utc(2026, 12, 6);
+
+    await database.into(database.businessSettings).insert(
+      BusinessSettingsCompanion.insert(
+        id: const Value(1),
+        installationId: '12345678-1234-4234-8234-123456789012',
+        businessId: '22345678-1234-4234-8234-123456789012',
+        businessName: 'Abarrotes La Esquina',
+        currencyCode: const Value('MXN'),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+
+    final settings = await database.select(database.businessSettings).getSingle();
+
+    expect(settings.businessName, 'Abarrotes La Esquina');
+    expect(settings.currencyCode, 'MXN');
+    expect(settings.onboardingCompleted, isFalse);
+
     await database.close();
   });
 }
