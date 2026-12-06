@@ -5,35 +5,40 @@ Identificar y configurar cada instalación antes de permitir el acceso a las fun
 
 ## Decisiones de implementación
 - Una tienda por instalación.
-- UUID independientes para instalación y negocio.
+- UUID independientes para instalación y negocio, estables al editar.
 - Configuración persistida en SQLite y disponible sin Internet.
 - Moneda inicial MXN; selección inicial también permite USD.
 - Datos fiscales opcionales.
 - Impuestos desactivados inicialmente para no imponer una regla fiscal no confirmada.
 - Tasa de impuesto guardada como puntos base enteros, nunca como double.
-- Canal inicial de actualización estable.
-- La ausencia de configuración dirige al asistente de primer inicio.
+- Configuración regional inicial es_MX.
+- Zona horaria inicial local, configurable para Matamoros/Reynosa, Ciudad de México, Cancún y Tijuana.
+- Unidades iniciales pza, kg, g, L, ml y caja; precisión de cantidad configurable.
+- Auditoría local de cambios de configuración.
 
 ## Entregables
 - [x] Tabla local versionada para configuración del negocio.
 - [x] Migración de esquema 1 a 2.
+- [x] Migración de esquema 2 a 3 para preferencias regionales y auditoría.
 - [x] Repositorio de configuración con UUID estables.
 - [x] Asistente inicial con nombre comercial, razón social/RFC opcionales, moneda e impuestos.
 - [x] Validación de campos y persistencia offline.
 - [x] Redirección automática al asistente cuando la instalación aún no está configurada.
-- [ ] Pantalla de ajustes para modificar configuración después del primer inicio.
-- [ ] Zona horaria, formato numérico y unidades configurables.
-- [ ] Registro de auditoría para cambios sensibles.
-- [ ] Pruebas de migración desde una base real de versión 1 y restauración.
+- [x] Pantalla de ajustes para modificar configuración después del primer inicio.
+- [x] Zona horaria, formato regional, precisión y unidad predeterminada configurables.
+- [x] Registro transaccional de cambios de configuración.
+- [ ] Prueba de migración desde archivo SQLite real de esquema 2.
+- [ ] Prueba de restauración después de terminar el proceso Android.
 
 ## Criterios de aceptación
 1. Una instalación nueva abre el asistente antes de mostrar las secciones operativas.
 2. El nombre comercial es obligatorio; razón social y RFC son opcionales.
-3. Moneda e impuestos se guardan localmente sin red.
-4. IDs de instalación y negocio se generan una sola vez y permanecen estables al editar.
-5. Migrar de esquema 1 a 2 conserva productos, ventas y partidas.
-6. Tras completar el asistente, la app abre Inicio y continúa haciéndolo después de reiniciar.
-7. Análisis estricto, pruebas y APK Android pasan.
+3. Moneda, impuestos y preferencias regionales se guardan localmente sin red.
+4. Editar configuración no cambia los UUID de instalación y negocio.
+5. Migraciones preservan productos, ventas, partidas y configuración previa.
+6. Cambios sensibles se registran en la misma transacción que actualiza la configuración.
+7. Tras completar el asistente, la app abre Inicio y continúa haciéndolo después de reiniciar.
+8. Análisis estricto, pruebas y APK Android pasan.
 
 ## Estado
-Implementación inicial en curso. Los entregables marcados se consideran sujetos a validación del CI; la fase no se cierra hasta probar migración desde una base v1 existente, edición posterior y persistencia tras reinicio del proceso.
+Implementación de ajustes y auditoría en curso. No cerrar la fase hasta validar una migración real desde esquema 2, restauración tras reinicio de proceso y funcionamiento físico en Android.

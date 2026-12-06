@@ -136,6 +136,35 @@ void main() {
     expect(navigationLabel('Inventario'), findsOneWidget);
   });
 
+  testWidgets('abre ajustes y permite editar la tienda', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final database = await createDatabase();
+    addTearDown(database.close);
+
+    await pumpApp(tester, database);
+
+    await tester.tap(find.byTooltip('Configuración de la tienda'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Configuración de la tienda'), findsOneWidget);
+    expect(find.text('Región y cantidades'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Nombre comercial'),
+      'Tienda actualizada',
+    );
+    await tester.ensureVisible(find.text('Guardar cambios'));
+    await tester.tap(find.text('Guardar cambios'));
+    await tester.pumpAndSettle();
+
+    final settings = await database.select(database.businessSettings).getSingle();
+    expect(settings.businessName, 'Tienda actualizada');
+    expect(find.text('VENTAS DE HOY'), findsOneWidget);
+  });
+
   testWidgets('conserva la sección activa al pausar y reanudar', (
     tester,
   ) async {

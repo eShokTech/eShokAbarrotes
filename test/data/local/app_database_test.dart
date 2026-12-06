@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:eshok_abarrotes/data/local/app_database.dart';
+import 'package:eshok_abarrotes/features/bootstrap/data/business_settings_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -27,6 +28,7 @@ void main() {
     expect(await database.select(database.sales).get(), isEmpty);
     expect(await database.select(database.saleLines).get(), isEmpty);
     expect(await database.select(database.businessSettings).get(), isEmpty);
+    expect(await database.select(database.settingsAuditLogs).get(), isEmpty);
 
     await database.close();
   });
@@ -84,25 +86,63 @@ void main() {
 
   test('guarda la configuración del negocio en la base local', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
-    final now = DateTime.utc(2026, 12, 6);
+    final repository = BusinessSettingsRepository(database);
 
-    await database.into(database.businessSettings).insert(
-      BusinessSettingsCompanion.insert(
-        id: const Value(1),
-        installationId: '12345678-1234-4234-8234-123456789012',
-        businessId: '22345678-1234-4234-8234-123456789012',
-        businessName: 'Abarrotes La Esquina',
-        currencyCode: const Value('MXN'),
-        createdAt: now,
-        updatedAt: now,
-      ),
+    await repository.save(
+      businessName: 'Abarrotes La Esquina',
+      currencyCode: 'MXN',
+      taxEnabled: false,
+      taxRateBasisPoints: 0,
+      pricesIncludeTax: true,
     );
 
     final settings = await database.select(database.businessSettings).getSingle();
 
     expect(settings.businessName, 'Abarrotes La Esquina');
     expect(settings.currencyCode, 'MXN');
-    expect(settings.onboardingCompleted, isFalse);
+    expect(settings.onboardingCompleted, isTrue);
+    expect(settings.localeCode, 'es_MX');
+    expect(settings.defaultUnit, 'pza');
+
+    await database.close();
+  });
+
+  test('editar configuración conserva IDs y registra auditoría', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final repository = BusinessSettingsRepository(database);
+
+    await repository.save(
+      businessName: 'Abarrotes La Esquina',
+      currencyCode: 'MXN',
+      taxEnabled: false,
+      taxRateBasisPoints: 0,
+      pricesIncludeTax: true,
+    );
+    final original = await repository.getCurrent();
+
+    await repository.save(
+      businessName: 'Abarrotes La Esquina 2',
+      currencyCode: 'MXN',
+      taxEnabled: true,
+      taxRateBasisPoints: 1600,
+      pricesIncludeTax: true,
+      timezoneId: 'America/Matamoros',
+      localeCode: 'es_MX',
+      quantityDecimalPlaces: 2,
+      defaultUnit: 'kg',
+    );
+
+    final updated = await repository.getCurrent();
+    final audit = await database.select(database.settingsAuditLogs).get();
+
+    expect(updated!.installationId, original!.installationId);
+    expect(updated.businessId, original.businessId);
+    expect(updated.businessName, 'Abarrotes La Esquina 2');
+    expect(updated.timezoneId, 'America/Matamoros');
+    expect(updated.quantityDecimalPlaces, 2);
+    expect(updated.defaultUnit, 'kg');
+    expect(audit.map((entry) => entry.settingKey), contains('businessName'));
+    expect(audit.map((entry) => entry.settingKey), contains('defaultUnit'));
 
     await database.close();
   });

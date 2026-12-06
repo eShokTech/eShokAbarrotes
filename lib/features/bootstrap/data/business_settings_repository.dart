@@ -23,31 +23,86 @@ class BusinessSettingsRepository {
     required bool taxEnabled,
     required int taxRateBasisPoints,
     required bool pricesIncludeTax,
+    String timezoneId = 'local',
+    String localeCode = 'es_MX',
+    int quantityDecimalPlaces = 0,
+    String defaultUnit = 'pza',
   }) async {
     final current = await getCurrent();
     final now = DateTime.now().toUtc();
 
-    final companion = BusinessSettingsCompanion.insert(
-      id: const Value(1),
-      installationId: current == null
-          ? _uuid.v4()
-          : current.installationId,
-      businessId: current == null ? _uuid.v4() : current.businessId,
-      businessName: businessName.trim(),
-      legalName: Value(_emptyToNull(legalName)),
-      taxId: Value(_emptyToNull(taxId)?.toUpperCase()),
-      currencyCode: Value(currencyCode),
-      taxEnabled: Value(taxEnabled),
-      taxRateBasisPoints: Value(taxRateBasisPoints),
-      pricesIncludeTax: Value(pricesIncludeTax),
-      onboardingCompleted: const Value(true),
-      createdAt: current?.createdAt ?? now,
-      updatedAt: now,
-    );
+    final nextValues = <String, String>{
+      'businessName': businessName.trim(),
+      'legalName': _emptyToNull(legalName) ?? '',
+      'taxId': _emptyToNull(taxId)?.toUpperCase() ?? '',
+      'currencyCode': currencyCode,
+      'taxEnabled': taxEnabled.toString(),
+      'taxRateBasisPoints': taxRateBasisPoints.toString(),
+      'pricesIncludeTax': pricesIncludeTax.toString(),
+      'timezoneId': timezoneId,
+      'localeCode': localeCode,
+      'quantityDecimalPlaces': quantityDecimalPlaces.toString(),
+      'defaultUnit': defaultUnit,
+    };
 
-    await _database
-        .into(_database.businessSettings)
-        .insertOnConflictUpdate(companion);
+    await _database.transaction(() async {
+      if (current != null) {
+        final previousValues = <String, String>{
+          'businessName': current.businessName,
+          'legalName': current.legalName ?? '',
+          'taxId': current.taxId ?? '',
+          'currencyCode': current.currencyCode,
+          'taxEnabled': current.taxEnabled.toString(),
+          'taxRateBasisPoints': current.taxRateBasisPoints.toString(),
+          'pricesIncludeTax': current.pricesIncludeTax.toString(),
+          'timezoneId': current.timezoneId,
+          'localeCode': current.localeCode,
+          'quantityDecimalPlaces': current.quantityDecimalPlaces.toString(),
+          'defaultUnit': current.defaultUnit,
+        };
+
+        for (final entry in nextValues.entries) {
+          final previous = previousValues[entry.key] ?? '';
+          if (previous != entry.value) {
+            await _database.into(_database.settingsAuditLogs).insert(
+              SettingsAuditLogsCompanion.insert(
+                id: _uuid.v4(),
+                settingKey: entry.key,
+                previousValue: Value(previous),
+                newValue: entry.value,
+                changedAt: now,
+              ),
+            );
+          }
+        }
+      }
+
+      final companion = BusinessSettingsCompanion.insert(
+        id: const Value(1),
+        installationId: current == null
+            ? _uuid.v4()
+            : current.installationId,
+        businessId: current == null ? _uuid.v4() : current.businessId,
+        businessName: nextValues['businessName']!,
+        legalName: Value(_emptyToNull(legalName)),
+        taxId: Value(_emptyToNull(taxId)?.toUpperCase()),
+        currencyCode: Value(currencyCode),
+        timezoneId: Value(timezoneId),
+        localeCode: Value(localeCode),
+        defaultUnit: Value(defaultUnit),
+        taxEnabled: Value(taxEnabled),
+        taxRateBasisPoints: Value(taxRateBasisPoints),
+        pricesIncludeTax: Value(pricesIncludeTax),
+        quantityDecimalPlaces: Value(quantityDecimalPlaces),
+        onboardingCompleted: const Value(true),
+        createdAt: current?.createdAt ?? now,
+        updatedAt: now,
+      );
+
+      await _database
+          .into(_database.businessSettings)
+          .insertOnConflictUpdate(companion);
+    });
   }
 
   String? _emptyToNull(String? value) {

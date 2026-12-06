@@ -61,6 +61,10 @@ class BusinessSettings extends Table {
       text().withLength(min: 3, max: 3).withDefault(const Constant('MXN'))();
   TextColumn get timezoneId =>
       text().withDefault(const Constant('local'))();
+  TextColumn get localeCode =>
+      text().withDefault(const Constant('es_MX'))();
+  TextColumn get defaultUnit =>
+      text().withDefault(const Constant('pza'))();
   BoolColumn get taxEnabled =>
       boolean().withDefault(const Constant(false))();
   IntColumn get taxRateBasisPoints =>
@@ -80,7 +84,20 @@ class BusinessSettings extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Products, Sales, SaleLines, BusinessSettings])
+class SettingsAuditLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get settingKey => text()();
+  TextColumn get previousValue => text().nullable()();
+  TextColumn get newValue => text()();
+  DateTimeColumn get changedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DriftDatabase(
+  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
@@ -88,7 +105,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -98,6 +115,11 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
         await migrator.createTable(businessSettings);
+      }
+      if (from < 3) {
+        await migrator.addColumn(businessSettings, businessSettings.localeCode);
+        await migrator.addColumn(businessSettings, businessSettings.defaultUnit);
+        await migrator.createTable(settingsAuditLogs);
       }
     },
     beforeOpen: (details) async {

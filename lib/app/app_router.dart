@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
 import '../data/local/app_database_provider.dart';
+import '../features/bootstrap/presentation/business_settings_screen.dart';
 import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
@@ -28,6 +29,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/configuracion-inicial',
         builder: (context, state) => const BusinessSetupScreen(),
+      ),
+      GoRoute(
+        path: '/configuracion',
+        builder: (context, state) => const BusinessSettingsScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

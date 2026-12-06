@@ -80,6 +80,11 @@ class MainShell extends StatelessWidget {
             ),
             actions: [
               IconButton(
+                tooltip: 'Configuración de la tienda',
+                onPressed: () => context.push('/configuracion'),
+                icon: const Icon(Icons.settings_outlined),
+              ),
+              IconButton(
                 tooltip: 'Notificaciones',
                 onPressed: () {},
                 icon: const Icon(Icons.notifications_none_rounded),

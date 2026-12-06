@@ -1,0 +1,295 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/business_settings_provider.dart';
+
+class BusinessSettingsScreen extends ConsumerWidget {
+  const BusinessSettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(currentBusinessSettingsProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Configuración de la tienda')),
+      body: settings.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stack) => const Center(
+          child: Text('No pudimos cargar la configuración.'),
+        ),
+        data: (value) {
+          if (value == null) {
+            return const Center(child: Text('Configura primero tu tienda.'));
+          }
+          return _BusinessSettingsForm(settings: value);
+        },
+      ),
+    );
+  }
+}
+
+class _BusinessSettingsForm extends ConsumerStatefulWidget {
+  const _BusinessSettingsForm({required this.settings});
+
+  final BusinessSetting settings;
+
+  @override
+  ConsumerState<_BusinessSettingsForm> createState() =>
+      _BusinessSettingsFormState();
+}
+
+class _BusinessSettingsFormState
+    extends ConsumerState<_BusinessSettingsForm> {
+  late final _formKey = GlobalKey<FormState>();
+  late final _businessName = TextEditingController(
+    text: widget.settings.businessName,
+  );
+  late final _legalName = TextEditingController(
+    text: widget.settings.legalName ?? '',
+  );
+  late final _taxId = TextEditingController(
+    text: widget.settings.taxId ?? '',
+  );
+  late final _taxRate = TextEditingController(
+    text: (widget.settings.taxRateBasisPoints / 100).toStringAsFixed(0),
+  );
+
+  late String _currency = widget.settings.currencyCode;
+  late String _timezone = widget.settings.timezoneId;
+  late String _locale = widget.settings.localeCode;
+  late String _unit = widget.settings.defaultUnit;
+  late int _quantityDecimals = widget.settings.quantityDecimalPlaces;
+  late bool _taxEnabled = widget.settings.taxEnabled;
+  late bool _pricesIncludeTax = widget.settings.pricesIncludeTax;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _businessName.dispose();
+    _legalName.dispose();
+    _taxId.dispose();
+    _taxRate.dispose();
+    super.dispose();
+  }
+
+  int? _taxRateToBasisPoints(String value) {
+    final normalized = value.trim();
+    if (!RegExp(r'^\d{1,3}$').hasMatch(normalized)) return null;
+    final percent = int.tryParse(normalized);
+    if (percent == null || percent > 100) return null;
+    return percent * 100;
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(businessSettingsRepositoryProvider).save(
+        businessName: _businessName.text,
+        legalName: _legalName.text,
+        taxId: _taxId.text,
+        currencyCode: _currency,
+        taxEnabled: _taxEnabled,
+        taxRateBasisPoints:
+            _taxEnabled ? _taxRateToBasisPoints(_taxRate.text)! : 0,
+        pricesIncludeTax: _pricesIncludeTax,
+        timezoneId: _timezone,
+        localeCode: _locale,
+        quantityDecimalPlaces: _quantityDecimals,
+        defaultUnit: _unit,
+      );
+      ref.invalidate(currentBusinessSettingsProvider);
+      if (mounted) context.pop();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = 'No pudimos guardar los cambios. Inténtalo de nuevo.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                const Text(
+                  'Datos del negocio',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _businessName,
+                  maxLength: 120,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre comercial',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) => value == null || value.trim().isEmpty
+                      ? 'El nombre comercial es obligatorio'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _legalName,
+                  decoration: const InputDecoration(
+                    labelText: 'Razón social (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _taxId,
+                  maxLength: 13,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'RFC (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                const Text(
+                  'Región y cantidades',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 12),
+                _dropdown<String>(
+                  label: 'Moneda',
+                  value: _currency,
+                  values: const {'MXN': 'MXN · Peso mexicano', 'USD': 'USD · Dólar estadounidense'},
+                  onChanged: (value) => setState(() => _currency = value),
+                ),
+                const SizedBox(height: 12),
+                _dropdown<String>(
+                  label: 'Formato regional',
+                  value: _locale,
+                  values: const {'es_MX': 'Español (México)', 'en_US': 'Inglés (Estados Unidos)'},
+                  onChanged: (value) => setState(() => _locale = value),
+                ),
+                const SizedBox(height: 12),
+                _dropdown<String>(
+                  label: 'Zona horaria',
+                  value: _timezone,
+                  values: const {
+                    'local': 'Usar zona horaria del dispositivo',
+                    'America/Matamoros': 'Matamoros / Reynosa',
+                    'America/Mexico_City': 'Ciudad de México',
+                    'America/Cancun': 'Cancún',
+                    'America/Tijuana': 'Tijuana',
+                  },
+                  onChanged: (value) => setState(() => _timezone = value),
+                ),
+                const SizedBox(height: 12),
+                _dropdown<int>(
+                  label: 'Decimales para cantidades',
+                  value: _quantityDecimals,
+                  values: const {0: '0 · Piezas enteras', 2: '2 · Dos decimales', 3: '3 · Tres decimales'},
+                  onChanged: (value) => setState(() => _quantityDecimals = value),
+                ),
+                const SizedBox(height: 12),
+                _dropdown<String>(
+                  label: 'Unidad predeterminada',
+                  value: _unit,
+                  values: const {
+                    'pza': 'Pieza (pza)',
+                    'kg': 'Kilogramo (kg)',
+                    'g': 'Gramo (g)',
+                    'l': 'Litro (L)',
+                    'ml': 'Mililitro (ml)',
+                    'caja': 'Caja',
+                  },
+                  onChanged: (value) => setState(() => _unit = value),
+                ),
+                const SizedBox(height: 22),
+                const Text(
+                  'Impuestos',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Manejar impuestos'),
+                  value: _taxEnabled,
+                  onChanged: (value) => setState(() => _taxEnabled = value),
+                ),
+                if (_taxEnabled) ...[
+                  TextFormField(
+                    controller: _taxRate,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Tasa de impuesto (%)',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (value) => _taxRateToBasisPoints(value ?? '') == null
+                        ? 'Usa un porcentaje entero entre 0 y 100'
+                        : null,
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Precios con impuesto incluido'),
+                    value: _pricesIncludeTax,
+                    onChanged: (value) =>
+                        setState(() => _pricesIncludeTax = value),
+                  ),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(_error!, style: const TextStyle(color: Colors.red)),
+                ],
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: _saving ? null : _save,
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save_outlined),
+                  label: Text(_saving ? 'Guardando...' : 'Guardar cambios'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _dropdown<T>({
+    required String label,
+    required T value,
+    required Map<T, String> values,
+    required ValueChanged<T> onChanged,
+  }) {
+    return DropdownButtonFormField<T>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      items: values.entries
+          .map((entry) => DropdownMenuItem<T>(
+                value: entry.key,
+                child: Text(entry.value, overflow: TextOverflow.ellipsis),
+              ))
+          .toList(),
+      onChanged: (next) {
+        if (next != null) onChanged(next);
+      },
+    );
+  }
+}
