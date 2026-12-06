@@ -29,3 +29,8 @@
 
 ## Nota de estado
 La fase documental está completada. La fase de implementación todavía no está completada: el repositorio comenzó vacío y aún falta generar y validar el proyecto Flutter. No se marcará la fase como terminada hasta cumplir los criterios de aceptación.
+
+
+## Regla funcional aprobada por el negocio
+- Venta normal: si un producto escaneado tiene existencia cero, mostrar "Producto sin existencia" y no agregarlo al carrito. No se permite inventario negativo.
+- Venta común: flujo independiente para cobrar conceptos no inventariables mediante descripción, cantidad y precio. Registra venta y caja, pero no crea productos ni mueve inventario.
