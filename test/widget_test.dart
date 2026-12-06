@@ -60,7 +60,11 @@ void main() {
     expect(find.text('Configura tu tienda'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, 'Mi Tiendita');
-    await tester.ensureVisible(find.text('Guardar y continuar'));
+    await tester.scrollUntilVisible(
+      find.text('Guardar y continuar'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Guardar y continuar'));
     await tester.pumpAndSettle();
 
