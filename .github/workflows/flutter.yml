@@ -1,4 +1,4 @@
-name: Mobile quality gate
+name: Android quality gate
 
 on:
   push:
@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: mobile-quality-${{ github.ref }}
+  group: android-quality-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -45,10 +45,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
-          cache-dependency-path: pubspec.lock
 
-      - name: Generar plataformas nativas
-        run: flutter create --platforms=android,ios .
+      - name: Generar plataforma Android
+        run: flutter create --platforms=android .
 
       - name: Resolver dependencias
         run: flutter pub get
@@ -72,30 +71,3 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 3
-
-  ios:
-    name: iOS / compilación de simulador
-    runs-on: macos-latest
-    steps:
-      - name: Obtener código
-        uses: actions/checkout@v4
-
-      - name: Instalar Flutter fijado
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-          cache-dependency-path: pubspec.lock
-
-      - name: Generar plataformas nativas
-        run: flutter create --platforms=android,ios .
-
-      - name: Resolver dependencias
-        run: flutter pub get
-
-      - name: Generar código Drift
-        run: dart run build_runner build --delete-conflicting-outputs
-
-      - name: Compilar iOS para simulador
-        run: flutter build ios --simulator --no-codesign

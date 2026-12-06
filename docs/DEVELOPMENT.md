@@ -4,17 +4,16 @@
 
 - Flutter **3.50.2 stable**.
 - Dart **3.14.2**, incluido en Flutter 3.50.2.
-- Android Studio y Android SDK para Android.
-- macOS con Xcode para compilar y firmar iOS.
+- Android Studio y Android SDK para compilar Android.
 
-La versión de Flutter está fijada también en el workflow de GitHub Actions. No cambiarla sin validar ambos targets.
+La versión de Flutter está fijada también en el workflow de GitHub Actions. La validación automatizada activa se limita a Android; iOS queda fuera del ciclo actual.
 
-## Preparar plataformas nativas
+## Preparar Android
 
 Desde la raíz del proyecto:
 
 ```bash
-flutter create --platforms=android,ios .
+flutter create --platforms=android .
 ```
 
 ## Instalar, generar y validar
@@ -27,13 +26,18 @@ flutter test
 flutter build apk --debug
 ```
 
-Para validar iOS en macOS:
-
-```bash
-flutter build ios --simulator --no-codesign
-```
-
 Drift genera `lib/data/local/app_database.g.dart`; no se edita manualmente.
+
+## Versiones de persistencia y generación
+
+Las versiones están alineadas con la guía oficial de instalación de Drift para evitar incompatibilidades entre el generador y build_runner:
+
+- `drift: 2.35.4`
+- `drift_flutter: 0.3.1`
+- `drift_dev: 2.35.3`
+- `build_runner: 2.16.2`
+
+No actualizar una de estas dependencias de forma aislada. Revisar primero la matriz de compatibilidad publicada por Drift y ejecutar toda la validación Android.
 
 ## Diseño desacoplado
 
