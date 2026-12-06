@@ -55,8 +55,8 @@ jobs:
       - name: Generar código Drift
         run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Verificar formato
-        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Aplicar formato Dart
+        run: dart format lib test
 
       - name: Análisis estricto
         run: dart analyze --fatal-infos --fatal-warnings

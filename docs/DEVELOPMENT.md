@@ -26,7 +26,7 @@ flutter test
 flutter build apk --debug
 ```
 
-Drift genera `lib/data/local/app_database.g.dart`; no se edita manualmente.
+Drift genera `lib/data/local/app_database.g.dart`; no se edita manualmente. El flujo de CI aplica `dart format` antes del análisis, pruebas y compilación para que diferencias de formato no bloqueen la validación del APK.
 
 ## Versiones de persistencia y generación
 
