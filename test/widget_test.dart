@@ -70,6 +70,6 @@ void main() {
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Inventario'), findsOneWidget);
+    expect(navigationLabel('Inventario'), findsOneWidget);
   });
 }

@@ -1,6 +1,11 @@
 # Plan maestro de desarrollo de eShokAbarrotes
 
-**Documento rector del proyecto.** Define alcance, orden y criterios obligatorios de aceptación. Ninguna fase posterior puede saltarse una fase bloqueante sin una decisión documentada aquí.\n\n### Bitácora de estabilización CI (6 dic 2026)\n- Se limita el workflow activo a Android; iOS queda aplazado.\n- El paso de formato pasa a ejecutar `dart format lib test` en modo correctivo antes del análisis, pruebas y APK. No se trata como error bloqueante una diferencia de formato que el formateador puede corregir automáticamente. Los errores de análisis, pruebas y compilación siguen siendo bloqueantes.\n- Causa observada en la ejecución #5: el formateador detectó dos archivos con formato no canónico y el modo `--set-exit-if-changed` detuvo todo antes de analizar o compilar.\n
+**Documento rector del proyecto.** Define alcance, orden y criterios obligatorios de aceptación. Ninguna fase posterior puede saltarse una fase bloqueante sin una decisión documentada aquí.\n\n### Bitácora de implementación Fase 1 (6 dic 2026)
+- Se incorporó registro técnico local de errores Flutter/plataforma y errores de navegación, sin exponer detalles internos al usuario ni registrar datos personales.
+- Se agregó layout adaptable: navegación inferior para teléfonos y NavigationRail para pantallas amplias; el contenido limita su ancho en tabletas.
+- Se agregaron pruebas de navegación en viewport móvil y tablet.
+
+### Bitácora de estabilización CI (6 dic 2026)\n- Se limita el workflow activo a Android; iOS queda aplazado.\n- El paso de formato pasa a ejecutar `dart format lib test` en modo correctivo antes del análisis, pruebas y APK. No se trata como error bloqueante una diferencia de formato que el formateador puede corregir automáticamente. Los errores de análisis, pruebas y compilación siguen siendo bloqueantes.\n- Causa observada en la ejecución #5: el formateador detectó dos archivos con formato no canónico y el modo `--set-exit-if-changed` detuvo todo antes de analizar o compilar.\n
 
 - Repositorio: https://github.com/eShokTech/eShokAbarrotes
 - Plataformas: Android e iOS
