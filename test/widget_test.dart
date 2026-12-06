@@ -72,4 +72,42 @@ void main() {
 
     expect(navigationLabel('Inventario'), findsOneWidget);
   });
+
+  testWidgets('conserva la sección activa al pausar y reanudar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const EShokAbarrotesApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(navigationLabel('Inventario'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Aquí administraremos productos, códigos de barras, existencias y movimientos.',
+      ),
+      findsOneWidget,
+    );
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    expect(navigationLabel('Inventario'), findsOneWidget);
+    expect(
+      find.text(
+        'Aquí administraremos productos, códigos de barras, existencias y movimientos.',
+      ),
+      findsOneWidget,
+    );
+  });
+
 }

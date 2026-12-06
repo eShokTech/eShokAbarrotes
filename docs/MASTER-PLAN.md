@@ -1,6 +1,8 @@
 # Plan maestro de desarrollo de eShokAbarrotes
 
 **Documento rector del proyecto.** Define alcance, orden y criterios obligatorios de aceptación. Ninguna fase posterior puede saltarse una fase bloqueante sin una decisión documentada aquí.\n\n### Bitácora de implementación Fase 1 (6 dic 2026)
+- Se añadió una prueba de ciclo de vida que verifica que la sección activa permanece visible tras los estados inactiva, pausada y reanudada.
+- La persistencia de SQLite ya se prueba cerrando y reabriendo la base; la restauración después de terminar el proceso Android permanece pendiente de prueba en dispositivo.
 - Se incorporó registro técnico local de errores Flutter/plataforma y errores de navegación, sin exponer detalles internos al usuario ni registrar datos personales.
 - Se agregó layout adaptable: navegación inferior para teléfonos y NavigationRail para pantallas amplias; el contenido limita su ancho en tabletas.
 - Se agregaron pruebas de navegación en viewport móvil y tablet.

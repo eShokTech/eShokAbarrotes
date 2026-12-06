@@ -26,7 +26,9 @@
 - [x] Pruebas de navegación en tamaños de teléfono y tableta.
 - [x] Etiquetas semánticas en indicadores y accesos principales.
 - [ ] Revisión de accesibilidad con lector de pantalla en dispositivos reales.
-- [ ] Pruebas de integración de ciclo de vida y restauración de estado.
+- [x] Prueba de ciclo de vida: conserva la sección activa al pasar por inactiva, pausada y reanudada.
+- [x] Persistencia local comprobada tras cerrar y reabrir SQLite mediante prueba de integración.
+- [ ] Prueba de restauración tras terminación completa del proceso Android.
 
 ## Criterios de aceptación
 1. El proyecto compila para Android.
@@ -40,7 +42,7 @@
 9. Ninguna función base requiere Internet para operar.
 
 ## Estado
-La Fase 1 sigue abierta hasta completar revisión de accesibilidad con lector de pantalla y pruebas de integración de ciclo de vida/restauración. No declarar terminada únicamente por pasar el CI.
+La Fase 1 sigue abierta hasta completar revisión de accesibilidad con lector de pantalla en dispositivos físicos y prueba de restauración tras terminación completa del proceso Android. El CI simula pausa/reanudación y verifica persistencia SQLite tras cierre/reapertura; no demuestra por sí solo restauración del proceso real.
 
 ## Regla funcional aprobada por el negocio
 - Venta normal: si un producto escaneado tiene existencia cero, mostrar "Producto sin existencia" y no agregarlo al carrito. No se permite inventario negativo.
