@@ -17,21 +17,13 @@ Sistema móvil de punto de venta y administración para tiendas de abarrotes, in
 4. Los importes se almacenan en unidades monetarias enteras (centavos), nunca en coma flotante.
 5. Los identificadores serán UUID y los registros tendrán fechas consistentes para facilitar una futura sincronización.
 6. La interfaz será táctil, clara y adaptable a teléfonos y tabletas.
+7. Las reglas de calidad, seguridad, actualizaciones y aceptación por fase están definidas en el plan maestro.
 
-## Alcance funcional previsto
-- Punto de venta y carrito.
-- Catálogo, categorías, códigos de barras y existencias.
-- Compras y entradas de mercancía.
-- Proveedores y clientes.
-- Caja, turnos, movimientos y cortes.
-- Reportes de ventas, costos y utilidad.
-- Caducidades y productos por unidad o peso.
-- Impresión de tickets y respaldos.
-
-## Documentación
+## Documento rector
+- **[Plan maestro de desarrollo](docs/MASTER-PLAN.md)**: fases, arquitectura, configuración, autenticación, biometría, App Manager, actualizaciones y criterios obligatorios.
 - [Arquitectura técnica](docs/ARCHITECTURE.md)
-- [Plan de fases](docs/ROADMAP.md)
+- [Hoja de ruta resumida](docs/ROADMAP.md)
 - [Fase 1: fundación](docs/PHASE-1.md)
 
 ## Estado
-Fase 1: definición de arquitectura y contratos de dominio. El repositorio inicia sin código heredado. La implementación de pantallas y módulos funcionales se realizará sobre esta base, validando cada fase con pruebas.
+El plan maestro es la referencia oficial para la ejecución. La base de código inicial todavía requiere estabilización y validación antes de construir módulos funcionales. No se marcará ninguna fase como terminada sin cumplir sus criterios de aceptación.
