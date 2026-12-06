@@ -106,3 +106,24 @@ Si falla cualquier escritura dentro de la transacción, no debe quedar una venta
 - Formato de ticket e impresora objetivo.
 - Uso de varios cajeros y permisos.
 - Reglas de devolución y cancelación.
+
+
+## 11. Política de venta e inventario
+
+### Venta normal (con inventario)
+- El escaneo/búsqueda de un producto consulta su existencia disponible.
+- Si la existencia es mayor que cero, el producto puede agregarse al carrito respetando la cantidad disponible.
+- Si la existencia es cero, se informa claramente: "Producto sin existencia" y no se agrega al carrito.
+- La validación se repite al confirmar la venta para evitar que dos operaciones locales consuman la misma existencia.
+- La venta confirmada descuenta existencias mediante un movimiento de inventario dentro de la misma transacción que registra venta, partidas, pagos y caja.
+
+### Venta común (sin inventario)
+- Es un flujo separado del catálogo y del escáner de inventario.
+- Permite capturar descripción, cantidad y precio unitario para cobrar un concepto que no está registrado como producto inventariable.
+- Puede incluir uno o varios conceptos en el carrito.
+- Registra la venta, sus partidas, pagos y movimiento de caja.
+- No crea productos, no genera movimientos de inventario y no altera existencias.
+- Las partidas se identifican explícitamente como conceptos sin inventario para distinguirlas en reportes.
+- La utilidad solo se calcula cuando existe un costo capturado y válido; no se debe asumir que el total cobrado equivale a utilidad.
+
+No se permitirá inventario negativo por la ruta de venta normal. La venta común no es un mecanismo para evadir el control de existencias de productos registrados.
