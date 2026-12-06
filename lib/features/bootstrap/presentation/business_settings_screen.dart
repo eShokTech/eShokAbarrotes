@@ -399,7 +399,9 @@ class _BusinessSettingsFormState
               ))
           .toList(),
       onChanged: (next) {
-        if (next != null) onChanged(next);
+        if (next != null) {
+          onChanged(next);
+        }
       },
     );
   }
