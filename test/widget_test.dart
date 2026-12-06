@@ -156,8 +156,14 @@ void main() {
       find.widgetWithText(TextFormField, 'Nombre comercial'),
       'Tienda actualizada',
     );
-    await tester.ensureVisible(find.text('Guardar cambios'));
-    await tester.tap(find.text('Guardar cambios'));
+    final saveButton = find.text('Guardar cambios');
+    expect(saveButton, findsOneWidget);
+    await tester.scrollUntilVisible(
+      saveButton,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(saveButton);
     await tester.pumpAndSettle();
 
     final settings = await database.select(database.businessSettings).getSingle();
