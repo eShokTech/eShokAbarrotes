@@ -17,11 +17,13 @@
 - [x] Dependencias y análisis estático configurados.
 - [x] Esquema SQLite inicial con creación explícita del esquema.
 - [x] Pruebas de creación, persistencia tras cierre/reapertura y rollback transaccional.
-- [ ] Separar tema, composición raíz y navegación de forma modular.
+- [x] Tema visual extraído a módulo independiente.
+- [x] Navegación declarativa con rutas separadas para Inicio, Caja e Inventario.
+- [x] Pantalla de error de navegación en español.
+- [x] Prueba de navegación entre las tres secciones.
 - [ ] Estados globales de error y registro técnico sin datos personales.
 - [ ] Componentes reutilizables y layouts adaptables a teléfono/tableta.
-- [ ] Accesibilidad básica y revisión de textos en español.
-- [ ] Pruebas de widgets e integración para navegación y ciclo de vida.
+- [ ] Accesibilidad básica y revisión final de textos en español.
 
 ## Criterios de aceptación
 1. El proyecto compila para Android.
