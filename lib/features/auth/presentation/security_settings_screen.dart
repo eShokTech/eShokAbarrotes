@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,27 +43,8 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
       return;
     }
 
-    var enteredPin = '';
-    final confirmedPin = await showDialog<String>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(value ? 'Activar biometría' : 'Desactivar biometría'),
-        content: TextField(
-          obscureText: true,
-          onChanged: (value) => enteredPin = value,
-          keyboardType: TextInputType.number,
-          maxLength: 6,
-          decoration: const InputDecoration(labelText: 'Confirma tu PIN'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, enteredPin), child: const Text('Confirmar')),
-        ],
-      ),
-    );
-    if (confirmedPin == null || !mounted) {
-      return;
-    }
+    final confirmedPin = await context.push<String>('/seguridad/confirmar-pin');
+    if (confirmedPin == null || !mounted) return;
 
     setState(() { loading = true; error = null; });
     try {
