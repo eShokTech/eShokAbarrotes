@@ -99,12 +99,6 @@ class HomeScreen extends StatelessWidget {
                 onTap: () => context.push('/inventario/producto/nuevo'),
               ),
               _QuickAction(
-                icon: Icons.qr_code_scanner,
-                title: 'Escanear producto',
-                subtitle: 'Buscar mercancía por código de barras',
-                onTap: () => context.push('/inventario/escaner'),
-              ),
-              _QuickAction(
                 icon: Icons.price_check_outlined,
                 title: 'Checador de precios',
                 subtitle: 'Consultar el precio de un producto',
