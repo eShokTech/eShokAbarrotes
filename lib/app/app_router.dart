@@ -35,50 +35,59 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     debugLogDiagnostics: true,
     redirect: (context, state) async {
-      final settings = await database.select(database.businessSettings).getSingleOrNull();
-      final firstUser = await (database.select(database.appUsers)..limit(1)).getSingleOrNull();
-      final businessConfigured = settings != null && settings.onboardingCompleted;
-      final hasUsers = firstUser != null;
-      // uri.path siempre representa la ruta solicitada completa, incluidos subniveles.
+      final settings = await database
+          .select(database.businessSettings)
+          .getSingleOrNull();
+      final businessConfigured =
+          settings != null && settings.onboardingCompleted;
       final path = state.uri.path;
-      final setupPath = path == '/configuracion-inicial';
+
       AppLogger.info(
         'redirect path=$path businessConfigured=$businessConfigured '
-        'hasUsers=$hasUsers authenticated=${session.isAuthenticated}',
+        'authenticated=${session.isAuthenticated}',
       );
 
       if (!businessConfigured) {
-        return setupPath ? null : '/configuracion-inicial';
+        return path == '/configuracion-inicial'
+            ? null
+            : '/configuracion-inicial';
       }
 
-      if (!hasUsers) {
-        return path == '/configuracion-acceso' ? null : '/configuracion-acceso';
+      // Una sesión autenticada ya demuestra que el Administrador existe.
+      // No consultes otra vez la tabla de usuarios durante su navegación.
+      if (session.isAuthenticated) {
+        if (path == '/configuracion-inicial' ||
+            path == '/configuracion-acceso' ||
+            path == '/iniciar-sesion') {
+          return '/';
+        }
+
+        if (path.startsWith('/usuarios') &&
+            !session.can(AppPermission.manageUsers)) {
+          return '/';
+        }
+        if ((path == '/inventario' || path.startsWith('/inventario/')) &&
+            !session.can(AppPermission.manageInventory)) {
+          return '/';
+        }
+        if ((path == '/configuracion' ||
+                path.startsWith('/seguridad') ||
+                path == '/app-manager') &&
+            !session.can(AppPermission.manageSettings)) {
+          return '/';
+        }
+        return null;
       }
 
-      if (!session.isAuthenticated) {
-        return path == '/iniciar-sesion' ? null : '/iniciar-sesion';
+      final firstUser = await (database.select(database.appUsers)..limit(1))
+          .getSingleOrNull();
+      if (firstUser == null) {
+        return path == '/configuracion-acceso'
+            ? null
+            : '/configuracion-acceso';
       }
 
-      if (path == '/configuracion-inicial' ||
-          path == '/configuracion-acceso' ||
-          path == '/iniciar-sesion') {
-        return '/';
-      }
-
-      if (path.startsWith('/usuarios') &&
-          !session.can(AppPermission.manageUsers)) {
-        return '/';
-      }
-      if ((path == '/inventario' || path.startsWith('/inventario/')) &&
-          !session.can(AppPermission.manageInventory)) {
-        return '/';
-      }
-      if ((path == '/configuracion' || path.startsWith('/seguridad') || path == '/app-manager') &&
-          !session.can(AppPermission.manageSettings)) {
-        return '/';
-      }
-
-      return null;
+      return path == '/iniciar-sesion' ? null : '/iniciar-sesion';
     },
     routes: [
       GoRoute(
