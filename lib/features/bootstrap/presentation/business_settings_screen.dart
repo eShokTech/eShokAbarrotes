@@ -282,9 +282,10 @@ class _BusinessSettingsFormState
                   value: _updateChannel,
                   values: const {
                     'stable': 'Estable · Próximamente',
-                    'beta': 'Beta · Funciones en prueba',
-                    'development': 'Desarrollo · Recomendado',
+                    'beta': 'Beta · Próximamente',
+                    'development': 'Desarrollo · Canal disponible',
                   },
+                  enabledValues: const {'development'},
                   onChanged: (value) => setState(() => _updateChannel = value),
                 ),
                 const SizedBox(height: 12),
@@ -446,6 +447,7 @@ class _BusinessSettingsFormState
     required String label,
     required T value,
     required Map<T, String> values,
+    Set<T>? enabledValues,
     required ValueChanged<T> onChanged,
   }) {
     return DropdownButtonFormField<T>(
@@ -458,6 +460,7 @@ class _BusinessSettingsFormState
       items: values.entries
           .map((entry) => DropdownMenuItem<T>(
                 value: entry.key,
+                enabled: enabledValues == null || enabledValues.contains(entry.key),
                 child: Text(entry.value, overflow: TextOverflow.ellipsis),
               ))
           .toList(),
