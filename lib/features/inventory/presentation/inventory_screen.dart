@@ -136,7 +136,10 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         foregroundColor: low ? Colors.deepOrange : const Color(0xFF6C4AB6),
                         child: const Icon(Icons.inventory_2_outlined),
                       ),
-                      trailing: Column(
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
@@ -155,8 +158,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                           ),
                         ],
                       ),
+                          IconButton(
+                            tooltip: 'Registrar movimiento',
+                            onPressed: () => _openMovement(product),
+                            icon: const Icon(Icons.swap_vert_circle_outlined),
+                          ),
+                        ],
+                      ),
                       onTap: () => context.push('/inventario/producto/editar', extra: product),
-                      onLongPress: () => _openMovement(product),
                     );
                   },
                 );

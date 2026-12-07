@@ -1,0 +1,149 @@
+import 'package:drift/native.dart';
+import 'package:eshok_abarrotes/data/local/app_database.dart';
+import 'package:eshok_abarrotes/features/inventory/data/inventory_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late AppDatabase database;
+  late InventoryRepository repository;
+
+  setUp(() async {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    repository = InventoryRepository(database);
+    await database.into(database.products).insert(
+      ProductsCompanion.insert(
+        id: 'product-1',
+        name: 'Arroz 1 kg',
+        priceCents: 2500,
+        minimumStock: const Value(3),
+        createdAt: DateTime.utc(2026, 12, 7),
+        updatedAt: DateTime.utc(2026, 12, 7),
+      ),
+    );
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  test('registra entrada y actualiza existencia dentro de una transacción', () async {
+    final movement = await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.entry,
+      quantity: 10,
+      reason: 'Compra inicial',
+      actorUserId: 'admin-1',
+    );
+
+    final product = await (database.select(database.products)
+      ..where((row) => row.id.equals('product-1'))).getSingle();
+
+    expect(product.stockQuantity, 10);
+    expect(movement.previousQuantity, 0);
+    expect(movement.newQuantity, 10);
+    expect(movement.movementType, 'entry');
+    expect(movement.actorUserId, 'admin-1');
+  });
+
+  test('registra salida y no permite existencia negativa', () async {
+    await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.entry,
+      quantity: 5,
+      reason: 'Carga inicial',
+    );
+    await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.exit,
+      quantity: 2,
+      reason: 'Merma',
+    );
+
+    final product = await (database.select(database.products)
+      ..where((row) => row.id.equals('product-1'))).getSingle();
+    expect(product.stockQuantity, 3);
+
+    await expectLater(
+      repository.registerMovement(
+        productId: 'product-1',
+        type: StockMovementType.exit,
+        quantity: 4,
+        reason: 'Salida excesiva',
+      ),
+      throwsA(isA<InventoryValidationException>()),
+    );
+    final unchanged = await (database.select(database.products)
+      ..where((row) => row.id.equals('product-1'))).getSingle();
+    expect(unchanged.stockQuantity, 3);
+    expect(await database.select(database.stockMovements).get(), hasLength(2));
+  });
+
+  test('ajuste establece la cantidad contada y conserva historial', () async {
+    await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.entry,
+      quantity: 12,
+      reason: 'Carga inicial',
+    );
+    final adjustment = await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.adjustment,
+      quantity: 9,
+      reason: 'Conteo físico',
+    );
+
+    expect(adjustment.previousQuantity, 12);
+    expect(adjustment.newQuantity, 9);
+    final product = await (database.select(database.products)
+      ..where((row) => row.id.equals('product-1'))).getSingle();
+    expect(product.stockQuantity, 9);
+    expect(await repository.listMovements(), hasLength(2));
+  });
+
+  test('rechaza cantidades cero, motivos vacíos y productos archivados', () async {
+    await expectLater(
+      repository.registerMovement(
+        productId: 'product-1',
+        type: StockMovementType.entry,
+        quantity: 0,
+        reason: 'Compra',
+      ),
+      throwsA(isA<InventoryValidationException>()),
+    );
+    await expectLater(
+      repository.registerMovement(
+        productId: 'product-1',
+        type: StockMovementType.entry,
+        quantity: 1,
+        reason: ' ',
+      ),
+      throwsA(isA<InventoryValidationException>()),
+    );
+    await (database.update(database.products)
+      ..where((row) => row.id.equals('product-1')))
+      .write(const ProductsCompanion(isActive: Value(false)));
+    await expectLater(
+      repository.registerMovement(
+        productId: 'product-1',
+        type: StockMovementType.entry,
+        quantity: 1,
+        reason: 'Compra',
+      ),
+      throwsA(isA<InventoryValidationException>()),
+    );
+  });
+
+  test('resume productos, unidades, stock bajo y agotados', () async {
+    await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.entry,
+      quantity: 2,
+      reason: 'Carga',
+    );
+    final summary = await repository.summary();
+    expect(summary.products, 1);
+    expect(summary.units, 2);
+    expect(summary.lowStock, 1);
+    expect(summary.outOfStock, 0);
+  });
+}

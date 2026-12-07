@@ -85,9 +85,10 @@ class InventoryRepository {
           updatedAt: Value(now),
         ));
 
-      return (await database.into(database.stockMovements).insertReturning(
+      final movementId = _uuid.v4();
+      await database.into(database.stockMovements).insert(
         StockMovementsCompanion.insert(
-          id: _uuid.v4(),
+          id: movementId,
           productId: productId,
           movementType: type.name,
           quantity: quantity,
@@ -97,7 +98,9 @@ class InventoryRepository {
           actorUserId: Value(actorUserId),
           createdAt: now,
         ),
-      ));
+      );
+      return (await (database.select(database.stockMovements)
+        ..where((row) => row.id.equals(movementId))).getSingle());
     });
   }
 

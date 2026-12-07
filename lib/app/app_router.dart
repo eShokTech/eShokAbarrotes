@@ -17,7 +17,6 @@ import '../features/bootstrap/presentation/business_settings_screen.dart';
 import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
-import '../features/catalog/presentation/catalog_screen.dart';
 import '../features/catalog/presentation/product_editor_screen.dart';
 import '../features/catalog/presentation/barcode_scanner_screen.dart';
 import '../features/catalog/presentation/price_checker_screen.dart';

@@ -33,8 +33,8 @@
 - **Fase 3:** centro de actualizaciones Android desde GitHub Releases. Se adelanta para poder instalar y probar cada entrega desde la propia app.
 - **Fase 4:** usuarios, roles, PIN y biometría local. Acceso con contraseña retirado por decisión de producto.
 - **Fase 5:** contratos desacoplados para eShok App Manager. Implementación aprobada por CI #45; conexión remota real queda para Fase 15.
-- **Fase 6:** catálogo de productos. En desarrollo.
-- **Fase 7:** inventario.
+- **Fase 6:** catálogo de productos y experiencia móvil. Código y CI validados; pendiente aceptación física de fluidez y actualización en dispositivo.
+- **Fase 7:** inventario. En desarrollo.
 - **Fase 8:** compras y proveedores.
 - **Fase 9:** POS.
 - **Fase 10:** caja y pagos.
@@ -162,3 +162,12 @@ Esta fase conserva el catálogo offline ya iniciado y añade una capa transversa
 
 ### Nota de compatibilidad del escáner
 La revisión del repositorio disponible eShokTech/eShokFixMobile no encontró una implementación de cámara o lector de códigos de barras en sus archivos actuales. Por ello, esta fase implementa el flujo de lectura nativo con mobile_scanner y lo integra al catálogo local; no se atribuyen al otro repositorio comportamientos de escaneo que no están presentes en su código fuente.
+
+
+## Fase 7: inventario y movimientos de existencias
+
+- Esquema SQLite v10 incorpora historial de movimientos de inventario.
+- Entradas, salidas y ajustes actualizan stock dentro de una transacción.
+- No se permiten existencias negativas; cada movimiento conserva cantidad anterior/nueva, motivo, actor y fecha.
+- Se agrega vista de existencias con resumen, búsqueda y registro de movimientos por producto.
+- El historial filtrable, conteos por lote, alertas configurables e integración de descuento automático con ventas permanecen pendientes de esta fase.
