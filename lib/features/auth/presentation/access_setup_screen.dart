@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../app/app_startup_state.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../app/app_startup_state.dart';
 
 import '../data/user_repository.dart';
 import '../domain/auth_policy.dart';
