@@ -172,20 +172,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="legacy-channel-bridge"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "El puente de migración ya existe; no se reemplaza."
+          if gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null | grep -Fxq "eshok-abarrotes-update.json"; then
+            echo "El puente de migración ya tiene el manifiesto con el nombre esperado."
             exit 0
           fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
+          mkdir -p build/legacy-channel-bridge
           python3 tool/create_update_manifest.py \
             --apk build/eshok-abarrotes.apk \
             --tag "$TAG" \
             --version "$APP_BUILD_NAME" \
             --version-code "$GITHUB_RUN_NUMBER" \
             --channel stable \
-            --output build/legacy-channel-update.json
+            --output build/legacy-channel-bridge/eshok-abarrotes-update.json
           gh release create "$TAG" \
             build/eshok-abarrotes.apk \
-            build/legacy-channel-update.json#eshok-abarrotes-update.json \
+            build/legacy-channel-bridge/eshok-abarrotes-update.json \
             --title "Compatibilidad de actualización para instalaciones anteriores" \
             --notes "Publicación puente de una sola vez. Migra instalaciones antiguas al canal Desarrollo y conserva sus datos locales."
 
