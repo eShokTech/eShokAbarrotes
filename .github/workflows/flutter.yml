@@ -64,8 +64,8 @@ jobs:
           mkdir -p "$HOME/.android"
           if [ "$GITHUB_EVENT_NAME" = "push" ] && gh release view internal-dev-signing-key >/dev/null 2>&1; then
             mkdir -p "$RUNNER_TEMP/dev-signing"
-            gh release download internal-dev-signing-key --pattern eshok-development-debug.keystore --dir "$RUNNER_TEMP/dev-signing"
-            install -m 600 "$RUNNER_TEMP/dev-signing/eshok-development-debug.keystore" "$HOME/.android/debug.keystore"
+            gh release download internal-dev-signing-key --pattern debug.keystore --dir "$RUNNER_TEMP/dev-signing"
+            install -m 600 "$RUNNER_TEMP/dev-signing/debug.keystore" "$HOME/.android/debug.keystore"
           else
             keytool -genkeypair -v \
               -keystore "$HOME/.android/debug.keystore" \
