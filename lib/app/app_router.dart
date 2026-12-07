@@ -11,6 +11,7 @@ import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/user_management_screen.dart';
 import '../features/auth/presentation/user_editor_screen.dart';
 import '../features/auth/presentation/security_settings_screen.dart';
+import '../features/auth/presentation/biometric_pin_confirmation_screen.dart';
 import '../features/app_manager/presentation/app_manager_contract_screen.dart';
 import '../features/auth/providers/auth_providers.dart';
 import '../features/bootstrap/presentation/business_settings_screen.dart';
@@ -63,7 +64,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           !session.can(AppPermission.manageInventory)) {
         return '/';
       }
-      if ((path == '/configuracion' || path == '/seguridad' || path == '/app-manager') &&
+      if ((path == '/configuracion' || path.startsWith('/seguridad') || path == '/app-manager') &&
           !session.can(AppPermission.manageSettings)) {
         return '/';
       }
@@ -79,7 +80,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/iniciar-sesion',
         builder: (context, state) => const LoginScreen(),
       ),
-      GoRoute(path: '/seguridad', builder: (context, state) => const SecuritySettingsScreen()),
+      GoRoute(path: '/seguridad', builder: (context, state) => const SecuritySettingsScreen(), routes: [GoRoute(path: 'confirmar-pin', builder: (context, state) => const BiometricPinConfirmationScreen())]),
       GoRoute(path: '/app-manager', builder: (context, state) => const AppManagerContractScreen()),
       GoRoute(
         path: '/usuarios',
