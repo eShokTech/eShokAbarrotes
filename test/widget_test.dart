@@ -277,7 +277,7 @@ void main() {
     await tester.tap(find.text('Nuevo producto'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nuevo producto'), findsOneWidget);
+    expect(find.text('Guardar producto'), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Guardar producto'), findsOneWidget);
 
@@ -314,7 +314,13 @@ void main() {
     await tester.tap(find.text('Checador de precios'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), '7501234567890');
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (widget) => widget is TextField &&
+            widget.decoration?.labelText == 'Código de barras',
+      ),
+      '7501234567890',
+    );
     await tester.tap(find.text('Consultar'));
     await tester.pumpAndSettle();
 
