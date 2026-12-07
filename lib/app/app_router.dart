@@ -106,7 +106,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return MainShell(navigationShell: navigationShell);
+          return MainShell(navigationShell: navigationShell, location: state.uri.path);
         },
         branches: [
           StatefulShellBranch(
