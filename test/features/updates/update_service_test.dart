@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -86,4 +87,71 @@ void main() {
     expect(directory.listSync(), isEmpty);
     client.close();
   });
+  test('elige la version mas nueva aunque GitHub liste primero un release antiguo', () async {
+    final releases = [
+      {
+        'tag_name': 'dev-52',
+        'draft': false,
+        'prerelease': true,
+        'assets': [
+          {
+            'name': UpdateService.manifestAssetName,
+            'browser_download_url':
+                'https://github.com/eShokTech/eShokAbarrotes/releases/download/dev-52/eshok-abarrotes-update.json',
+          },
+        ],
+      },
+      {
+        'tag_name': 'dev-107',
+        'draft': false,
+        'prerelease': true,
+        'assets': [
+          {
+            'name': UpdateService.manifestAssetName,
+            'browser_download_url':
+                'https://github.com/eShokTech/eShokAbarrotes/releases/download/dev-107/eshok-abarrotes-update.json',
+          },
+        ],
+      },
+    ];
+
+    Map<String, dynamic> updateManifest(int versionCode) => {
+      'schemaVersion': 1,
+      'applicationId': UpdateService.applicationId,
+      'version': '0.1.1',
+      'versionCode': versionCode,
+      'channel': 'development',
+      'minSupportedVersionCode': 1,
+      'apkUrl':
+          'https://github.com/eShokTech/eShokAbarrotes/releases/download/dev-$versionCode/eshok-abarrotes.apk',
+      'sha256': List.filled(64, 'a').join(),
+      'sizeBytes': 1024,
+      'releaseNotes': 'Prueba de actualización.',
+      'publishedAt': '2026-12-07T06:00:00Z',
+    };
+
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/releases')) {
+        return http.Response(jsonEncode(releases), 200);
+      }
+      if (request.url.path.endsWith('dev-52/eshok-abarrotes-update.json')) {
+        return http.Response(jsonEncode(updateManifest(52)), 200);
+      }
+      if (request.url.path.endsWith('dev-107/eshok-abarrotes-update.json')) {
+        return http.Response(jsonEncode(updateManifest(107)), 200);
+      }
+      return http.Response('Not found', 404);
+    });
+    final service = UpdateService(client);
+
+    final update = await service.checkForUpdate(
+      channel: 'development',
+      installedVersionCode: 52,
+    );
+
+    expect(update, isNotNull);
+    expect(update!.versionCode, 107);
+    client.close();
+  });
+
 }
