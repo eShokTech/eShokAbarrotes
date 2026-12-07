@@ -36,7 +36,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/',
     redirect: (context, state) async {
       final startup = await ref.read(appStartupStateProvider.future);
-      final path = state.matchedLocation;
+      // uri.path siempre representa la ruta solicitada completa, incluidos subniveles.
+      final path = state.uri.path;
       final setupPath = path == '/configuracion-inicial';
 
       if (!startup.businessConfigured) {
