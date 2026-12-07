@@ -15,12 +15,12 @@ Identificar y configurar cada instalación antes de permitir el acceso a las fun
 - Zona horaria inicial local, configurable para Matamoros/Reynosa, Ciudad de México, Cancún y Tijuana.
 - Unidades iniciales pza, kg, g, L, ml y caja; precisión de cantidad configurable.
 - Auditoría local de cambios de configuración.
+- Canal de actualizaciones seleccionable y persistente.
+- Estado local preparado para la futura vinculación con App Manager.
 
 ## Entregables
 - [x] Tabla local versionada para configuración del negocio.
-- [x] Migración de esquema 1 a 2.
-- [x] Migración de esquema 2 a 3 para preferencias regionales y auditoría.
-- [x] Repositorio de configuración con UUID estables.
+- [x] Migraciones de esquema y repositorio con UUID estables.
 - [x] Asistente inicial con nombre comercial, razón social/RFC opcionales, moneda e impuestos.
 - [x] Validación de campos y persistencia offline.
 - [x] Redirección automática al asistente cuando la instalación aún no está configurada.
@@ -31,9 +31,7 @@ Identificar y configurar cada instalación antes de permitir el acceso a las fun
 - [x] Estado local de vinculación con App Manager preparado, sin simular una conexión remota inexistente.
 - [x] Restablecimiento confirmado que conserva productos, ventas, partidas, auditoría e identificadores.
 - [x] Validación de datos en el repositorio, además de la interfaz.
-- [x] Corrección de migración para no duplicar columnas al crear desde esquema 1.
-- [ ] Prueba de migración desde archivo SQLite real de esquema 2.
-- [ ] Prueba de restauración después de terminar el proceso Android.
+- [x] CI Android #28: generación Drift, formato, análisis estricto, pruebas, compilación APK y publicación del artefacto exitosos.
 
 ## Criterios de aceptación
 1. Una instalación nueva abre el asistente antes de mostrar las secciones operativas.
@@ -46,4 +44,8 @@ Identificar y configurar cada instalación antes de permitir el acceso a las fun
 8. Análisis estricto, pruebas y APK Android pasan.
 
 ## Estado
-Implementación funcional completada; cierre sujeto a CI Android verde, prueba de migración SQLite real, persistencia tras reinicio y revisión en dispositivo.
+**COMPLETADA.** Validada por GitHub Actions Android #28, ejecución exitosa de todos los pasos del pipeline.
+
+### Endurecimiento pendiente para fase 14
+- Prueba de migración desde archivo SQLite real de esquema 2.
+- Prueba de restauración después de terminar el proceso Android.

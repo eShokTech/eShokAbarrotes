@@ -4,43 +4,46 @@
 
 ## Estado del proyecto
 - Repositorio: https://github.com/eShokTech/eShokAbarrotes
-- Plataformas: Android e iOS
-- Modelo: una tienda por instalación
-- Operación: local, offline-first
-- Idioma: español
-- Moneda inicial: MXN, configurable
-- Estado: ejecución por fases; Android como CI activo
-- Fecha: 2026-12-06
+- Plataformas: Android e iOS; ciclo de validación actual centrado en Android.
+- Modelo: una tienda por instalación.
+- Operación: local, offline-first.
+- Idioma: español.
+- Moneda inicial: MXN, configurable.
+- Estado: Fase 2 completada; siguiente objetivo prioritario: actualización autónoma en Android para facilitar pruebas reales.
+- Fecha de reorganización: 2026-12-06.
 
 ## Reglas no negociables
 1. No permitir inventario negativo en venta normal.
 2. Venta común no crea productos ni mueve inventario.
 3. Dinero en centavos enteros, no double.
 4. Toda operación crítica debe ser transaccional.
-5. Operación local sin Internet.
+5. Operación local sin Internet; la conexión solo se requiere para comprobar/descargar actualizaciones y futuras funciones remotas.
 6. No incluir secretos maestros ni contraseñas universales.
 7. Todos los textos visibles en español.
-8. No cerrar fases sin CI y evidencia reproducible.
+8. No cerrar fases sin CI verde y evidencia reproducible.
 9. Migraciones deben conservar datos existentes.
+10. Cada APK que se distribuya para pruebas debe conservar applicationId y certificado de firma para permitir actualizar sobre la instalación anterior.
+11. La instalación de actualizaciones Android siempre pasa por el instalador del sistema y requiere autorización del usuario; no prometer instalación silenciosa.
+12. No entregar una actualización si su versión, hash, firma, compatibilidad o canal no han sido validados.
 
-## Fases
-- Fase 0: auditoría y estabilización.
-- Fase 1: fundación técnica, arquitectura, navegación, accesibilidad, errores y pruebas.
-- Fase 2: configuración y bootstrap del negocio.
-- Fase 3: usuarios, roles, PIN, contraseña y biometría.
-- Fase 4: contratos desacoplados para eShok App Manager.
-- Fase 5: actualizador por GitHub Releases.
-- Fase 6: catálogo.
-- Fase 7: inventario.
-- Fase 8: compras y proveedores.
-- Fase 9: POS.
-- Fase 10: caja y pagos.
-- Fase 11: clientes.
-- Fase 12: reportes.
-- Fase 13: periféricos.
-- Fase 14: respaldos y endurecimiento.
-- Fase 15: App Manager real y distribución.
-- Fase 16: sincronización futura.
+## Orden actualizado de fases
+- **Fase 0:** auditoría y estabilización.
+- **Fase 1:** fundación técnica, arquitectura, navegación, accesibilidad, errores y pruebas.
+- **Fase 2:** configuración y bootstrap del negocio. **Completada.**
+- **Fase 3:** centro de actualizaciones Android desde GitHub Releases. Se adelanta para poder instalar y probar cada entrega desde la propia app.
+- **Fase 4:** usuarios, roles, PIN, contraseña y biometría. Corresponde a la antigua Fase 3.
+- **Fase 5:** contratos desacoplados para eShok App Manager. Corresponde a la antigua Fase 4.
+- **Fase 6:** catálogo.
+- **Fase 7:** inventario.
+- **Fase 8:** compras y proveedores.
+- **Fase 9:** POS.
+- **Fase 10:** caja y pagos.
+- **Fase 11:** clientes.
+- **Fase 12:** reportes.
+- **Fase 13:** periféricos.
+- **Fase 14:** respaldos y endurecimiento.
+- **Fase 15:** App Manager real y distribución.
+- **Fase 16:** sincronización futura.
 
 ## Fase 2: configuración y bootstrap
 - Configuración tipada y persistente en SQLite.
@@ -50,20 +53,57 @@
 - Moneda configurable, MXN inicial.
 - Impuestos opcionales y desactivados por defecto; tasa almacenada en puntos base enteros.
 - Zona horaria, formato numérico, unidades y canal de actualización.
-- Estados futuros de vinculación con App Manager.
+- Estado futuro de vinculación con App Manager.
 - Auditoría de cambios y restablecimiento seguro.
 
-### Criterios
+### Criterios de aceptación
 - Instalación nueva abre el asistente.
 - Configuración sobrevive a cierre/reinicio.
 - Edición posterior no cambia los UUID.
 - Migración de esquema preserva datos de versión anterior.
 - Todo funciona offline.
-- CI Android verde.
+- CI Android verde, incluyendo análisis estricto, pruebas y APK.
+
+## Fase 3: centro de actualizaciones Android
+El objetivo es que el usuario pueda consultar, descargar y solicitar la instalación de nuevas versiones desde la propia aplicación, sin buscar manualmente cada APK en GitHub.
+
+### Alcance obligatorio
+- Consultar GitHub Releases según el canal guardado en configuración: estable, beta o desarrollo.
+- Manifiesto de actualización versionado con versión, versionCode, canal, URL del APK, SHA-256, notas de versión y requisitos mínimos.
+- Comparación segura de versión instalada contra versión disponible; impedir downgrade salvo flujo explícito de recuperación.
+- Descargar APK con progreso, reintento y manejo de falta de espacio/red.
+- Verificar SHA-256 antes de abrir el instalador.
+- Abrir el instalador oficial de Android mediante URI de contenido segura (FileProvider) y permiso de lectura temporal.
+- Explicar al usuario la autorización de instalación desde esta fuente cuando Android la solicite. Nunca intentar instalar silenciosamente.
+- Mostrar versión instalada, versión nueva, canal, notas y resultado.
+- La app sigue funcionando offline si no se consulta o descarga una actualización.
+- Si GitHub no está disponible, conservar la versión instalada y mostrar un mensaje claro.
+- Mantener el mismo applicationId y certificado de firma entre APKs de prueba para que Android permita actualizar sin desinstalar ni perder datos.
+- Pipeline reproducible para producir artefactos compatibles con actualización. No usar la clave debug efímera de cada runner.
+- La publicación de un release debe ser deliberada y separada del CI de cada commit; los artefactos de CI no se deben confundir con releases públicas.
+
+### Seguridad y límites de plataforma
+- El hash detecta corrupción, pero no sustituye la firma del APK ni la validación de identidad del publicador.
+- Android valida la firma del paquete al instalar. Una actualización debe estar firmada con el mismo certificado que la app ya instalada.
+- Las claves privadas de firma no se guardan en el repositorio. Se almacenan en secretos protegidos del pipeline o en un proceso de firma seguro.
+- El usuario confirma la instalación con el instalador de Android.
+- Esta fase cubre Android. iOS utilizará TestFlight/App Store Connect o mecanismos oficiales de Apple; una app iOS normal no puede auto-instalar IPA arbitrarios desde GitHub.
+
+### Criterios de aceptación
+1. La app instalada consulta el canal correcto y muestra versiones disponibles.
+2. Un manifiesto inválido, hash incorrecto, canal incompatible o versión inferior se rechaza sin abrir el instalador.
+3. La descarga puede cancelarse y reanudarse o repetirse sin corromper la app instalada.
+4. Una APK nueva, firmada con la misma clave y con versionCode superior, se instala encima de la anterior conservando datos locales.
+5. La app no solicita permisos de instalación hasta que el usuario decide instalar.
+6. Los errores de red, GitHub, almacenamiento y permisos se presentan en español y no bloquean el uso normal.
+7. Pruebas unitarias para parser/manifiesto, comparación de versiones, hash, canal y errores.
+8. Prueba Android de integración para FileProvider/intent e instalación sobre versión previa, documentando cualquier paso manual del instalador.
+9. CI Android verde y artefacto instalable descargable.
 
 ## Bitácora
 - 2026-12-06: CI iOS temporalmente diferido para concentrar validación en Android; el objetivo multiplataforma no se elimina.
 - 2026-12-06: iniciado bootstrap Fase 2 con tabla de configuración, migración Drift v1→v2, repositorio UUID y asistente de primer inicio.
 - 2026-12-06: añadido esquema 3 con preferencias regionales y tabla de auditoría; pantalla de ajustes permite editar sin regenerar UUID.
-
 - 2026-12-06: esquema 4 agrega canal de actualizaciones y estado de vinculación local con App Manager; se implementa restablecimiento seguro sin borrar datos operativos ni IDs, se valida configuración en repositorio y se corrige migración desde esquema 1.
+- 2026-12-06: Fase 2 validada en Android CI #28: generación Drift, formato, análisis estricto, pruebas, compilación APK y publicación de artefacto exitosos.
+- 2026-12-06: reordenadas las antiguas fases 5, 3 y 4 a las nuevas fases 3, 4 y 5 respectivamente. Se adelanta el actualizador Android para permitir pruebas de instalación y actualización continua antes de desarrollar autenticación y App Manager.
