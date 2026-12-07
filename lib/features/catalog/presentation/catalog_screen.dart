@@ -87,13 +87,18 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    floatingActionButton: FloatingActionButton.extended(onPressed: () => _showEditor(), icon: const Icon(Icons.add), label: const Text('Nuevo producto')),
     body: AppContent(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('Catálogo de productos', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 4),
         const Text('Administra nombres, códigos, categorías, costos y precios de venta.'),
         const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: () => _showEditor(),
+          icon: const Icon(Icons.add),
+          label: const Text('Nuevo producto'),
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
