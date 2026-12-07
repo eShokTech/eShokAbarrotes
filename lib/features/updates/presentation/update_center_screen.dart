@@ -153,6 +153,13 @@ class _UpdateCenterScreenState extends ConsumerState<UpdateCenterScreen> {
     }
   }
 
+  String _channelLabel(String channel) => switch (channel) {
+        'stable' => 'Estable',
+        'beta' => 'Beta',
+        'development' => 'Desarrollo',
+        _ => 'Desconocido',
+      };
+
   String _formatBytes(int bytes) {
     if (bytes >= 1024 * 1024) {
       return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
@@ -254,7 +261,7 @@ class _UpdateCenterScreenState extends ConsumerState<UpdateCenterScreen> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text('Canal: ${_availableUpdate!.channel}'),
+                            Text('Canal: ${_channelLabel(_availableUpdate!.channel)}'),
                             Text('Tamaño: ${_formatBytes(_availableUpdate!.sizeBytes)}'),
                             const SizedBox(height: 12),
                             const Text(

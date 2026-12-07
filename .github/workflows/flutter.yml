@@ -94,6 +94,9 @@ jobs:
       - name: Compilar APK de depuración
         run: flutter build apk --debug --build-name="$APP_BUILD_NAME" --build-number="$GITHUB_RUN_NUMBER"
 
+      - name: Preparar nombre estable del APK
+        run: cp build/app/outputs/flutter-apk/app-debug.apk build/eshok-abarrotes.apk
+
       - name: Guardar firma de desarrollo para próximas compilaciones
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
@@ -111,7 +114,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           python3 tool/create_update_manifest.py \
-            --apk build/app/outputs/flutter-apk/app-debug.apk \
+            --apk build/eshok-abarrotes.apk \
             --tag "dev-$GITHUB_RUN_NUMBER" \
             --version "$APP_BUILD_NAME" \
             --version-code "$GITHUB_RUN_NUMBER" \
@@ -125,7 +128,7 @@ jobs:
           TAG="dev-$GITHUB_RUN_NUMBER"
           gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
           gh release create "$TAG" \
-            build/app/outputs/flutter-apk/app-debug.apk#eshok-abarrotes.apk \
+            build/eshok-abarrotes.apk \
             build/eshok-abarrotes-update.json#eshok-abarrotes-update.json \
             --prerelease \
             --title "Desarrollo $APP_BUILD_NAME ($GITHUB_RUN_NUMBER)" \
@@ -137,6 +140,7 @@ jobs:
           name: eshok-abarrotes-android-debug
           path: |
             build/app/outputs/flutter-apk/app-debug.apk
+            build/eshok-abarrotes.apk
             pubspec.lock
             build/eshok-abarrotes-update.json
           if-no-files-found: error
