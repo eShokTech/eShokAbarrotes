@@ -59,7 +59,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           !session.can(AppPermission.manageUsers)) {
         return '/';
       }
-      if (path.startsWith('/inventario/producto') &&
+      if ((path == '/inventario' || path.startsWith('/inventario/producto')) &&
           !session.can(AppPermission.manageInventory)) {
         return '/';
       }
