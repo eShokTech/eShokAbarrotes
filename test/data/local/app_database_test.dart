@@ -170,7 +170,7 @@ void main() {
     final products = await database.select(database.products).get();
     expect(after!.onboardingCompleted, isFalse);
     expect(after.businessName, 'Mi tienda');
-    expect(after.updateChannel, 'stable');
+    expect(after.updateChannel, 'development');
     expect(after.installationId, before!.installationId);
     expect(after.businessId, before.businessId);
     expect(products, hasLength(1));
