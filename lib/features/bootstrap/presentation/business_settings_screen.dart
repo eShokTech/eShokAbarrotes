@@ -115,12 +115,16 @@ class _BusinessSettingsFormState
       return null;
     }
     final percent = int.tryParse(normalized);
-    if (percent == null || percent > 100) return null;
+    if (percent == null || percent > 100) {
+      return null;
+    }
     return percent * 100;
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -142,7 +146,9 @@ class _BusinessSettingsFormState
         updateChannel: _updateChannel,
       );
       ref.invalidate(currentBusinessSettingsProvider);
-      if (mounted) context.pop();
+      if (mounted) {
+        context.pop();
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -150,7 +156,9 @@ class _BusinessSettingsFormState
         });
       }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
@@ -366,16 +374,24 @@ class _BusinessSettingsFormState
         ],
       ),
     );
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted) {
+      return;
+    }
     setState(() { _saving = true; _error = null; });
     try {
       await ref.read(businessSettingsRepositoryProvider).resetToSetup();
       ref.invalidate(currentBusinessSettingsProvider);
-      if (mounted) context.go('/configuracion-inicial');
+      if (mounted) {
+        context.go('/configuracion-inicial');
+      }
     } catch (_) {
-      if (mounted) setState(() => _error = 'No pudimos restablecer la configuración. Tus datos siguen intactos.');
+      if (mounted) {
+        setState(() => _error = 'No pudimos restablecer la configuración. Tus datos siguen intactos.');
+      }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 
