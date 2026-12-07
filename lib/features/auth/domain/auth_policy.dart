@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:isolate';
 import 'package:crypto/crypto.dart';
 
 const pinIterations = 120000;
@@ -48,6 +49,9 @@ String createSalt() {
   final random = Random.secure();
   return base64UrlEncode(List<int>.generate(16, (_) => random.nextInt(256)));
 }
+
+Future<String> derivePinHashAsync(String pin, String salt) =>
+    Isolate.run(() => derivePinHash(pin, salt));
 
 String derivePinHash(String pin, String salt) {
   final hmac = Hmac(sha256, utf8.encode(pin));
