@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/local/app_database.dart';
+
 import '../data/user_repository.dart';
 import '../domain/auth_policy.dart';
 import '../providers/auth_providers.dart';

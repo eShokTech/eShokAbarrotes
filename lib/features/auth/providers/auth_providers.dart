@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../data/local/app_database.dart';
 import '../../../data/local/app_database_provider.dart';
 import '../data/user_repository.dart';
 import '../domain/auth_policy.dart';
