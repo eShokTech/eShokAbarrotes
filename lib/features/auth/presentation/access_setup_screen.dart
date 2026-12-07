@@ -37,9 +37,11 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
       ref.invalidate(appStartupStateProvider);
       ref.read(authSessionProvider).signIn(user);
     } catch (exception) {
-      setState(() {
-        error = exception is UserValidationException ? exception.message : 'No pudimos crear el Administrador.';
-      });
+      if (mounted) {
+        setState(() {
+          error = exception is UserValidationException ? exception.message : 'No pudimos crear el Administrador.';
+        });
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }
