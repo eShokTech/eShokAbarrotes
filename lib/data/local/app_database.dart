@@ -143,7 +143,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -187,6 +187,14 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(businessSettings, businessSettings.appManagerStatus);
         await migrator.addColumn(businessSettings, businessSettings.appManagerInstanceId);
         await migrator.addColumn(businessSettings, businessSettings.appManagerLinkedAt);
+      }
+      if (from < 9) {
+        // Stable todavía no publica versiones. Las instalaciones antiguas
+        // conservaban ese valor predeterminado aunque el canal de desarrollo
+        // ya era el único canal distribuido.
+        await customStatement(
+          "UPDATE business_settings SET update_channel = 'development' WHERE update_channel = 'stable'",
+        );
       }
     },
     beforeOpen: (details) async {
