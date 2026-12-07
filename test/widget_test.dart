@@ -375,7 +375,15 @@ void main() {
     await pumpApp(tester, database);
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Checador de precios'));
+    final priceChecker = find.text('Checador de precios');
+    await tester.scrollUntilVisible(
+      priceChecker,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(priceChecker);
+    await tester.pumpAndSettle();
+    await tester.tap(priceChecker);
     await tester.pumpAndSettle();
 
     await tester.enterText(
