@@ -1,9 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
-import 'app_startup_state.dart';
 import '../data/local/app_database.dart';
 import '../data/local/app_database_provider.dart';
 import '../features/auth/domain/auth_policy.dart';
@@ -32,15 +30,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // cuando cambia la sesión sin destruir la pila de navegación activa.
   final session = ref.read(authSessionProvider);
   final database = ref.read(appDatabaseProvider);
-  final startupRefresh = _RouterRefreshNotifier();
-  void refreshRouter() => startupRefresh.refresh();
-  session.addListener(refreshRouter);
-  ref.listen(appStartupStateProvider, (previous, next) {
-    startupRefresh.refresh();
-  });
-
   final router = GoRouter(
-    refreshListenable: startupRefresh,
+    refreshListenable: session,
     initialLocation: '/',
     debugLogDiagnostics: true,
     redirect: (context, state) async {
@@ -185,14 +176,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 
-  ref.onDispose(() {
-    session.removeListener(refreshRouter);
-    router.dispose();
-    startupRefresh.dispose();
-  });
+  ref.onDispose(router.dispose);
   return router;
-});
-
-class _RouterRefreshNotifier extends ChangeNotifier {
-  void refresh() => notifyListeners();
 }
