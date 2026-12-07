@@ -56,6 +56,15 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = navigationShell.currentIndex;
+    final location = GoRouterState.of(context).uri.path;
+    final isSubpage = location != '/' && location != '/caja' && location != '/inventario';
+    final pageTitle = switch (location) {
+      '/inventario/producto/nuevo' => 'Nuevo producto',
+      '/inventario/producto/editar' => 'Editar producto',
+      '/inventario/escaner' => 'Escáner de productos',
+      '/inventario/precios' => 'Checador de precios',
+      _ => _titles[currentIndex],
+    };
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -64,6 +73,14 @@ class MainShell extends ConsumerWidget {
 
         return Scaffold(
           appBar: AppBar(
+            automaticallyImplyLeading: false,
+            leading: isSubpage
+                ? IconButton(
+                    tooltip: 'Regresar',
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back),
+                  )
+                : null,
             title: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -72,7 +89,7 @@ class MainShell extends ConsumerWidget {
                   style: TextStyle(fontWeight: FontWeight.w800),
                 ),
                 Text(
-                  _titles[currentIndex],
+                  pageTitle,
                   style: const TextStyle(
                     fontSize: 12,
                     color: Colors.black54,
@@ -80,7 +97,7 @@ class MainShell extends ConsumerWidget {
                 ),
               ],
             ),
-            actions: [
+            actions: isSubpage ? const [] : [
               IconButton(tooltip: 'Cerrar sesión', onPressed: () => ref.read(authSessionProvider).signOut(), icon: const Icon(Icons.logout)),
               IconButton(
                 tooltip: 'Configuración de la tienda',
@@ -97,7 +114,7 @@ class MainShell extends ConsumerWidget {
           ),
           body: Row(
             children: [
-              if (isWide)
+              if (isWide && !isSubpage)
                 NavigationRail(
                   extended: isExtended,
                   labelType: isExtended
@@ -110,7 +127,7 @@ class MainShell extends ConsumerWidget {
               Expanded(child: navigationShell),
             ],
           ),
-          bottomNavigationBar: isWide
+          bottomNavigationBar: isWide || isSubpage
               ? null
               : NavigationBar(
                   selectedIndex: currentIndex,
