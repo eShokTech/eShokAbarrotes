@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/app_startup_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -395,6 +396,7 @@ class _BusinessSettingsFormState
     setState(() { _saving = true; _error = null; });
     try {
       await ref.read(businessSettingsRepositoryProvider).resetToSetup();
+      ref.invalidate(appStartupStateProvider);
       ref.invalidate(currentBusinessSettingsProvider);
       if (mounted) {
         context.go('/configuracion-inicial');
