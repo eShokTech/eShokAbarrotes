@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/local/app_database.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../data/inventory_repository.dart';
-import '../providers/inventory_providers.dart';
 import '../../../shared/widgets/app_content.dart';
+import '../providers/inventory_providers.dart';
 
 class InventoryMovementScreen extends ConsumerStatefulWidget {
   const InventoryMovementScreen({super.key, this.product});
@@ -98,7 +98,7 @@ class _InventoryMovementScreenState extends ConsumerState<InventoryMovementScree
                   }
                   final products = snapshot.data!;
                   return DropdownButtonFormField<Product>(
-                    value: _selectedProduct,
+                    initialValue: _selectedProduct,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Producto',
