@@ -100,7 +100,7 @@ class InventoryRepository {
     final current = await database.select(database.inventoryPreferences).getSingleOrNull();
     if (current != null) return current;
     final now = DateTime.now().toUtc();
-    await database.into(database.inventoryPreferences).insert(
+    await database.into(database.inventoryPreferences).insertOnConflictDoNothing(
       InventoryPreferencesCompanion.insert(updatedAt: now),
     );
     return (database.select(database.inventoryPreferences)..where((row) => row.id.equals(1))).getSingle();
@@ -224,4 +224,7 @@ class InventoryRepository {
 class InventoryValidationException implements Exception {
   const InventoryValidationException(this.message);
   final String message;
+
+  @override
+  String toString() => message;
 }

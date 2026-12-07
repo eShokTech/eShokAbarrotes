@@ -181,6 +181,13 @@ void main() {
     final preferences = await repository.getPreferences();
     expect(preferences.lowStockAlertsEnabled, isTrue);
     expect(preferences.outOfStockAlertsEnabled, isTrue);
+    final concurrentReads = await Future.wait([
+      repository.getPreferences(),
+      repository.getPreferences(),
+      repository.getPreferences(),
+    ]);
+    expect(concurrentReads, hasLength(3));
+    expect(await database.select(database.inventoryPreferences).get(), hasLength(1));
     expect(await repository.listAlerts(), hasLength(1));
     await repository.savePreferences(lowStockAlertsEnabled: false, outOfStockAlertsEnabled: true);
     expect(await repository.listAlerts(), isEmpty);
