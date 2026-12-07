@@ -57,8 +57,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> biometric() async {
     final user = selectedUser;
-    if (user == null || user.role != UserRole.administrator.name || !user.isActive || !user.biometricEnabled) {
-      setState(() => error = 'La biometría solo está habilitada para el Administrador.');
+    if (user == null || !UserRole.fromStorage(user.role).canUseBiometrics || !user.isActive || !user.biometricEnabled) {
+      setState(() => error = 'La biometría solo está habilitada para la cuenta principal o el Administrador.');
       return;
     }
     setState(() { busy = true; error = null; });
@@ -123,7 +123,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (error != null) Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                     const SizedBox(height: 12),
                     FilledButton(onPressed: busy ? null : login, child: Text(busy ? 'Validando...' : 'Iniciar sesión')),
-                    if (selectedUser!.role == UserRole.administrator.name && selectedUser!.biometricEnabled) ...[
+                    if (UserRole.fromStorage(selectedUser!.role).canUseBiometrics && selectedUser!.biometricEnabled) ...[
                       const SizedBox(height: 8),
                       OutlinedButton.icon(onPressed: busy ? null : biometric, icon: const Icon(Icons.fingerprint), label: const Text('Usar biometría')),
                     ],

@@ -138,7 +138,7 @@ void main() {
 
     expect(
       find.text(
-        'Aquí administraremos productos, códigos de barras, existencias y movimientos.',
+        'Catálogo de productos',
       ),
       findsOneWidget,
     );
@@ -231,7 +231,7 @@ void main() {
 
     expect(
       find.text(
-        'Aquí administraremos productos, códigos de barras, existencias y movimientos.',
+        'Catálogo de productos',
       ),
       findsOneWidget,
     );
@@ -245,7 +245,7 @@ void main() {
 
     expect(
       find.text(
-        'Aquí administraremos productos, códigos de barras, existencias y movimientos.',
+        'Catálogo de productos',
       ),
       findsOneWidget,
     );

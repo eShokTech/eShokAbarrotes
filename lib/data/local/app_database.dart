@@ -8,6 +8,11 @@ class Products extends Table {
   TextColumn get name => text().withLength(min: 1, max: 160)();
   TextColumn get barcode => text().nullable()();
   TextColumn get sku => text().nullable()();
+  TextColumn get category => text().withDefault(const Constant('General'))();
+  TextColumn get description => text().nullable()();
+  IntColumn get costCents => integer().withDefault(const Constant(0))();
+  TextColumn get unit => text().withDefault(const Constant('pza'))();
+  IntColumn get minimumStock => integer().withDefault(const Constant(0))();
   IntColumn get priceCents => integer()();
   IntColumn get stockQuantity => integer().withDefault(const Constant(0))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
@@ -138,7 +143,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -166,6 +171,13 @@ class AppDatabase extends _$AppDatabase {
         await customStatement("INSERT INTO app_users_v6 (id, display_name, username, pin_salt, pin_hash, role, is_active, biometric_enabled, failed_attempts, locked_until, last_login_at, created_at, updated_at) SELECT id, display_name, username, pin_salt, pin_hash, role, is_active, biometric_enabled, failed_attempts, locked_until, last_login_at, created_at, updated_at FROM app_users");
         await customStatement('DROP TABLE app_users');
         await customStatement('ALTER TABLE app_users_v6 RENAME TO app_users');
+      }
+      if (from < 7) {
+        await migrator.addColumn(products, products.category);
+        await migrator.addColumn(products, products.description);
+        await migrator.addColumn(products, products.costCents);
+        await migrator.addColumn(products, products.unit);
+        await migrator.addColumn(products, products.minimumStock);
       }
       if (from >= 2 && from < 4) {
         await migrator.addColumn(businessSettings, businessSettings.appManagerStatus);

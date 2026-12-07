@@ -14,6 +14,7 @@ enum UserRole {
     viewer => 'Consulta',
   };
   static UserRole fromStorage(String value) => UserRole.values.firstWhere((role) => role.name == value, orElse: () => UserRole.viewer);
+  bool get canUseBiometrics => this == UserRole.owner || this == UserRole.administrator;
 }
 
 enum AppPermission { manageUsers, manageSettings, sell, manageInventory, viewReports }

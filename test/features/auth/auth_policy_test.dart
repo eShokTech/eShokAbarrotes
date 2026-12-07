@@ -23,6 +23,13 @@ void main() {
       expect(constantTimeEquals(first, derivePinHash('123456', firstSalt)), isTrue);
       expect(constantTimeEquals(first, second), isFalse);
     });
+    test('la cuenta principal y el Administrador pueden usar biometría', () {
+      expect(UserRole.owner.canUseBiometrics, isTrue);
+      expect(UserRole.administrator.canUseBiometrics, isTrue);
+      expect(UserRole.cashier.canUseBiometrics, isFalse);
+      expect(UserRole.inventory.canUseBiometrics, isFalse);
+      expect(UserRole.viewer.canUseBiometrics, isFalse);
+    });
     test('asigna permisos mínimos por rol', () {
       expect(hasPermission(UserRole.cashier, AppPermission.sell), isTrue);
       expect(hasPermission(UserRole.cashier, AppPermission.manageUsers), isFalse);

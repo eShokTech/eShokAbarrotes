@@ -15,6 +15,7 @@ import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/inventory/inventory_screen.dart';
+import '../features/catalog/presentation/catalog_screen.dart';
 import '../features/updates/presentation/update_center_screen.dart';
 import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
@@ -53,6 +54,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (path == '/usuarios' &&
           !session.can(AppPermission.manageUsers)) {
+        return '/';
+      }
+      if (path == '/inventario' &&
+          !session.can(AppPermission.manageInventory)) {
+        return '/';
+      }
+      if ((path == '/configuracion' || path == '/seguridad' || path == '/app-manager') &&
+          !session.can(AppPermission.manageSettings)) {
         return '/';
       }
 
@@ -110,7 +119,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/inventario',
-                builder: (context, state) => const InventoryScreen(),
+                builder: (context, state) => const CatalogScreen(),
               ),
             ],
           ),

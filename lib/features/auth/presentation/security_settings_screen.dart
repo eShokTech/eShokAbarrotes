@@ -38,7 +38,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     final session = ref.read(authSessionProvider);
     final id = session.userId;
     if (id == null || session.role != UserRole.administrator) {
-      setState(() => error = 'Solo el Administrador puede habilitar biometría.');
+      setState(() => error = 'La biometría está disponible para la cuenta principal o el Administrador.');
       return;
     }
 
@@ -69,7 +69,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     try {
       final repository = ref.read(userRepositoryProvider);
       final currentUser = await repository.findById(id);
-      if (currentUser == null || currentUser.role != UserRole.administrator.name) {
+      if (currentUser == null || !UserRole.fromStorage(currentUser.role).canUseBiometrics) {
         throw const UserValidationException('La biometría solo está disponible para el Administrador.');
       }
       await repository.authenticatePin(currentUser.username, confirmedPin);
@@ -97,7 +97,7 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(authSessionProvider);
-    final isAdministrator = session.role == UserRole.administrator;
+    final isAdministrator = session.role?.canUseBiometrics ?? false;
     return Scaffold(
       appBar: AppBar(title: const Text('Seguridad y acceso')),
       body: loading
@@ -108,9 +108,9 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                 const Icon(Icons.fingerprint, size: 48),
                 Text('Acceso biométrico', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
-                const Text('La biometría del dispositivo solo estará disponible para la cuenta Administrador. Para cambiar este ajuste se solicita el PIN una sola vez.'),
+                const Text('La biometría está disponible para la cuenta principal y el Administrador. Para cambiar este ajuste se solicita el PIN una sola vez.'),
                 if (!isAdministrator)
-                  const ListTile(leading: Icon(Icons.lock_outline), title: Text('Disponible solo para Administrador'))
+                  const ListTile(leading: Icon(Icons.lock_outline), title: Text('Disponible solo para la cuenta principal o el Administrador'))
                 else
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,

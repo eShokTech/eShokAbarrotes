@@ -31,9 +31,9 @@
 - **Fase 1:** fundación técnica, arquitectura, navegación, accesibilidad, errores y pruebas.
 - **Fase 2:** configuración y bootstrap del negocio. **Completada.**
 - **Fase 3:** centro de actualizaciones Android desde GitHub Releases. Se adelanta para poder instalar y probar cada entrega desde la propia app.
-- **Fase 4:** usuarios, roles, PIN, contraseña y biometría local.
-- **Fase 5:** contratos desacoplados para eShok App Manager. En desarrollo.
-- **Fase 6:** catálogo.
+- **Fase 4:** usuarios, roles, PIN y biometría local. Acceso con contraseña retirado por decisión de producto.
+- **Fase 5:** contratos desacoplados para eShok App Manager. Implementación aprobada por CI #45; conexión remota real queda para Fase 15.
+- **Fase 6:** catálogo de productos. En desarrollo.
 - **Fase 7:** inventario.
 - **Fase 8:** compras y proveedores.
 - **Fase 9:** POS.
@@ -120,3 +120,6 @@ El objetivo es que el usuario pueda consultar, descargar y solicitar la instalac
 - 2026-12-07: iniciado desarrollo de Fase 4 de identidad local; el actualizador Android de Fase 3 produjo APK de desarrollo #38.
 
 - 2026-12-07: CI #42 aprobó análisis, pruebas y APK de desarrollo. Inicia Fase 5 con protocolo versionado de App Manager y ajustes acordados de acceso: PIN/biometría, selector de usuarios y biometría exclusiva de Administrador.
+
+- 2026-12-07: corrección de elegibilidad biométrica: la cuenta Propietario creada en el primer inicio es la cuenta principal y recibe privilegios biométricos equivalentes al Administrador; los demás roles permanecen excluidos. CI #45 aprobó la corrección previa de análisis estricto.
+- 2026-12-07: iniciada Fase 6. Esquema local v7 incorpora categoría, descripción, costo, unidad y existencia mínima; se construye catálogo offline con alta, edición, búsqueda y archivo lógico.

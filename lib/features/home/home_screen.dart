@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../shared/widgets/app_content.dart';
 
@@ -91,10 +92,11 @@ class HomeScreen extends StatelessWidget {
                 title: 'Venta común',
                 subtitle: 'Cobrar conceptos sin inventario',
               ),
-              const _QuickAction(
+              _QuickAction(
                 icon: Icons.add_box_outlined,
                 title: 'Agregar producto',
                 subtitle: 'Dar de alta mercancía',
+                onTap: () => context.go('/inventario'),
               ),
             ],
           ),
@@ -145,11 +147,13 @@ class _QuickAction extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +173,7 @@ class _QuickAction extends StatelessWidget {
           ),
           subtitle: Text(subtitle),
           trailing: const Icon(Icons.chevron_right_rounded),
+          onTap: onTap,
         ),
       ),
     );
