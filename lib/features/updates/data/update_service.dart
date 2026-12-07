@@ -18,10 +18,7 @@ class UpdateException implements Exception {
 }
 
 class UpdateService {
-  UpdateService(
-    this._client, {
-    Directory? temporaryDirectory,
-  }) : _temporaryDirectory = temporaryDirectory;
+  UpdateService(this._client, {this._temporaryDirectory});
 
   static const repositoryOwner = 'eShokTech';
   static const repositoryName = 'eShokAbarrotes';
