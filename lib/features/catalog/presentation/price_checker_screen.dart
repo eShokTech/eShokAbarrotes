@@ -87,7 +87,8 @@ class _PriceCheckerScreenState extends ConsumerState<PriceCheckerScreen> {
             const SizedBox(height: 20),
             TextField(
               controller: _barcode,
-              keyboardType: TextInputType.number,
+              keyboardType: TextInputType.text,
+              textCapitalization: TextCapitalization.characters,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _lookup(),
               decoration: const InputDecoration(
