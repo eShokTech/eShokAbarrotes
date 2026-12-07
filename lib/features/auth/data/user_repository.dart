@@ -36,6 +36,7 @@ class UserRepository {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
     final salt = createSalt();
+    final pinHash = await derivePinHashAsync(pin, salt);
 
     await db.transaction(() async {
       await db.into(db.appUsers).insert(AppUsersCompanion.insert(
@@ -43,7 +44,7 @@ class UserRepository {
         displayName: name,
         username: username,
         pinSalt: salt,
-        pinHash: await derivePinHashAsync(pin, salt),
+        pinHash: pinHash,
         role: role.name,
         createdAt: now,
         updatedAt: now,
