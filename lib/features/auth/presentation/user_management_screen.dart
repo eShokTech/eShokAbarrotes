@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../data/local/app_database.dart';
@@ -22,76 +23,14 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
   }
 
   Future<void> addUser() async {
-    var displayName = '';
-    var pinValue = '';
-    final formKey = GlobalKey<FormState>();
-    var role = UserRole.cashier;
-    final accepted = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Nuevo usuario'),
-          content: Form(
-            key: formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextFormField(
-                  onChanged: (value) => displayName = value,
-                  decoration: const InputDecoration(labelText: 'Nombre visible'),
-                  validator: (value) => value == null || value.trim().isEmpty ? 'Escribe el nombre del usuario' : null,
-                ),
-                TextFormField(
-                  onChanged: (value) => pinValue = value,
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  decoration: const InputDecoration(labelText: 'PIN de 6 números'),
-                  validator: (value) => value == null || !isValidPin(value) ? 'El PIN debe tener seis números' : null,
-                ),
-                DropdownButtonFormField<UserRole>(
-                  initialValue: role,
-                  decoration: const InputDecoration(labelText: 'Rol'),
-                  items: UserRole.values.where((item) => item != UserRole.administrator).map((item) => DropdownMenuItem(value: item, child: Text(item.label))).toList(),
-                  onChanged: (value) => setDialogState(() => role = value ?? role),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Navigator.pop(dialogContext, true);
-                }
-              },
-              child: const Text('Crear usuario'),
-            ),
-          ],
-        ),
-      ),
+    final created = await context.push<bool>('/usuarios/nuevo');
+    if (created != true || !mounted) return;
+    setState(() {
+      usersFuture = ref.read(userRepositoryProvider).listUsers();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Usuario creado correctamente.')),
     );
-
-    if (accepted == true && mounted) {
-      try {
-        final created = await ref.read(userRepositoryProvider).createUser(
-          displayName: displayName,
-          pin: pinValue,
-          role: role,
-          actorUserId: ref.read(authSessionProvider).userId,
-        );
-        setState(() => usersFuture = ref.read(userRepositoryProvider).listUsers());
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Usuario creado: @${created.username}')));
-        }
-      } catch (exception) {
-        if (mounted) {
-          final message = exception is UserValidationException ? exception.message : 'No se pudo crear el usuario.';
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-        }
-      }
-    }
   }
 
   Future<void> toggleUserActive(AppUser user) async {

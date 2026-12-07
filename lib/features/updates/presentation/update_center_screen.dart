@@ -31,6 +31,7 @@ class _UpdateCenterScreenState extends ConsumerState<UpdateCenterScreen> {
   String? _message;
   bool _isError = false;
 
+
   Future<void> _checkForUpdate() async {
     if (_checking || _downloading) {
       return;

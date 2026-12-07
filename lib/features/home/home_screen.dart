@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets/app_content.dart';
 
@@ -96,7 +96,13 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.add_box_outlined,
                 title: 'Agregar producto',
                 subtitle: 'Dar de alta mercancía',
-                onTap: () => context.go('/inventario'),
+                onTap: () => context.push('/inventario/producto/nuevo'),
+              ),
+              _QuickAction(
+                icon: Icons.price_check_outlined,
+                title: 'Checador de precios',
+                subtitle: 'Consultar el precio de un producto',
+                onTap: () => context.push('/inventario/precios'),
               ),
             ],
           ),

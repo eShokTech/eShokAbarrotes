@@ -2,12 +2,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
+import '../data/local/app_database.dart';
 import '../data/local/app_database_provider.dart';
 import '../features/auth/domain/auth_policy.dart';
 import '../features/auth/presentation/access_setup_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/user_management_screen.dart';
+import '../features/auth/presentation/user_editor_screen.dart';
 import '../features/auth/presentation/security_settings_screen.dart';
+import '../features/auth/presentation/biometric_pin_confirmation_screen.dart';
 import '../features/app_manager/presentation/app_manager_contract_screen.dart';
 import '../features/auth/providers/auth_providers.dart';
 import '../features/bootstrap/presentation/business_settings_screen.dart';
@@ -15,56 +18,76 @@ import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
+import '../features/catalog/presentation/product_editor_screen.dart';
+import '../features/catalog/presentation/barcode_scanner_screen.dart';
+import '../features/catalog/presentation/price_checker_screen.dart';
 import '../features/updates/presentation/update_center_screen.dart';
 import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final database = ref.watch(appDatabaseProvider);
-  final session = ref.watch(authSessionProvider);
-
+  // Mantén una sola instancia del router. refreshListenable actualiza los redirects
+  // cuando cambia la sesión sin destruir la pila de navegación activa.
+  final session = ref.read(authSessionProvider);
+  final database = ref.read(appDatabaseProvider);
   final router = GoRouter(
     refreshListenable: session,
     initialLocation: '/',
+    debugLogDiagnostics: true,
     redirect: (context, state) async {
-      final settings =
-          await database.select(database.businessSettings).getSingleOrNull();
-      final path = state.matchedLocation;
-      final setupPath = path == '/configuracion-inicial';
+      final settings = await database
+          .select(database.businessSettings)
+          .getSingleOrNull();
+      final businessConfigured =
+          settings != null && settings.onboardingCompleted;
+      final path = state.uri.path;
 
-      if (settings == null || !settings.onboardingCompleted) {
-        return setupPath ? null : '/configuracion-inicial';
-      }
+      AppLogger.info(
+        'redirect path=$path businessConfigured=$businessConfigured '
+        'authenticated=${session.isAuthenticated}',
+      );
 
-      final users = await database.select(database.appUsers).get();
-      if (users.isEmpty) {
-        return path == '/configuracion-acceso' ? null : '/configuracion-acceso';
-      }
-
-      if (!session.isAuthenticated) {
-        return path == '/iniciar-sesion' ? null : '/iniciar-sesion';
-      }
-
-      if (path == '/configuracion-inicial' ||
-          path == '/configuracion-acceso' ||
-          path == '/iniciar-sesion') {
-        return '/';
+      if (!businessConfigured) {
+        return path == '/configuracion-inicial'
+            ? null
+            : '/configuracion-inicial';
       }
 
-      if (path == '/usuarios' &&
-          !session.can(AppPermission.manageUsers)) {
-        return '/';
-      }
-      if (path == '/inventario' &&
-          !session.can(AppPermission.manageInventory)) {
-        return '/';
-      }
-      if ((path == '/configuracion' || path == '/seguridad' || path == '/app-manager') &&
-          !session.can(AppPermission.manageSettings)) {
-        return '/';
+      // Una sesión autenticada ya demuestra que el Administrador existe.
+      // No consultes otra vez la tabla de usuarios durante su navegación.
+      if (session.isAuthenticated) {
+        if (path == '/configuracion-inicial' ||
+            path == '/configuracion-acceso' ||
+            path == '/iniciar-sesion') {
+          return '/';
+        }
+
+        if (path.startsWith('/usuarios') &&
+            !session.can(AppPermission.manageUsers)) {
+          return '/';
+        }
+        if ((path == '/inventario' || path.startsWith('/inventario/')) &&
+            !session.can(AppPermission.manageInventory)) {
+          return '/';
+        }
+        if ((path == '/configuracion' ||
+                path.startsWith('/seguridad') ||
+                path == '/app-manager') &&
+            !session.can(AppPermission.manageSettings)) {
+          return '/';
+        }
+        return null;
       }
 
-      return null;
+      final firstUser = await (database.select(database.appUsers)..limit(1))
+          .getSingleOrNull();
+      if (firstUser == null) {
+        return path == '/configuracion-acceso'
+            ? null
+            : '/configuracion-acceso';
+      }
+
+      return path == '/iniciar-sesion' ? null : '/iniciar-sesion';
     },
     routes: [
       GoRoute(
@@ -75,11 +98,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/iniciar-sesion',
         builder: (context, state) => const LoginScreen(),
       ),
-      GoRoute(path: '/seguridad', builder: (context, state) => const SecuritySettingsScreen()),
+      GoRoute(path: '/seguridad', builder: (context, state) => const SecuritySettingsScreen(), routes: [GoRoute(path: 'confirmar-pin', builder: (context, state) => const BiometricPinConfirmationScreen())]),
       GoRoute(path: '/app-manager', builder: (context, state) => const AppManagerContractScreen()),
       GoRoute(
         path: '/usuarios',
         builder: (context, state) => const UserManagementScreen(),
+        routes: [
+          GoRoute(
+            path: 'nuevo',
+            builder: (context, state) => const UserEditorScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/configuracion-inicial',
@@ -95,7 +124,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
-          return MainShell(navigationShell: navigationShell);
+          return MainShell(navigationShell: navigationShell, location: state.uri.path);
         },
         branches: [
           StatefulShellBranch(
@@ -119,6 +148,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/inventario',
                 builder: (context, state) => const CatalogScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'producto/nuevo',
+                    builder: (context, state) => ProductEditorScreen(
+                      initialBarcode: state.uri.queryParameters['barcode'],
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'producto/editar',
+                    builder: (context, state) => ProductEditorScreen(
+                      product: state.extra as Product?,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'escaner',
+                    builder: (context, state) => const BarcodeScannerScreen(),
+                  ),
+                  GoRoute(
+                    path: 'precios',
+                    builder: (context, state) => const PriceCheckerScreen(),
+                  ),
+                ],
               ),
             ],
           ),

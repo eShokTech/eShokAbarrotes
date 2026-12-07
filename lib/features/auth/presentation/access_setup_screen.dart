@@ -1,5 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../app/app_startup_state.dart';
+import '../../../core/logging/app_logger.dart';
 
 import '../data/user_repository.dart';
 import '../domain/auth_policy.dart';
@@ -32,11 +36,18 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
         pin: pin.text,
         role: UserRole.administrator,
       );
+      if (!mounted) return;
+      // La transacción del usuario ya terminó. Autentica y navega explícitamente al inicio.
       ref.read(authSessionProvider).signIn(user);
+      ref.invalidate(appStartupStateProvider);
+      AppLogger.info('onboarding: Administrador creado y autenticado; abrir Inicio');
+      if (mounted) context.go('/');
     } catch (exception) {
-      setState(() {
-        error = exception is UserValidationException ? exception.message : 'No pudimos crear el Administrador.';
-      });
+      if (mounted) {
+        setState(() {
+          error = exception is UserValidationException ? exception.message : 'No pudimos crear el Administrador.';
+        });
+      }
     } finally {
       if (mounted) setState(() => saving = false);
     }

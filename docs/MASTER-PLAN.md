@@ -123,3 +123,42 @@ El objetivo es que el usuario pueda consultar, descargar y solicitar la instalac
 
 - 2026-12-07: corrección de elegibilidad biométrica: la cuenta Propietario creada en el primer inicio es la cuenta principal y recibe privilegios biométricos equivalentes al Administrador; los demás roles permanecen excluidos. CI #45 aprobó la corrección previa de análisis estricto.
 - 2026-12-07: iniciada Fase 6. Esquema local v7 incorpora categoría, descripción, costo, unidad y existencia mínima; se construye catálogo offline con alta, edición, búsqueda y archivo lógico.
+
+## Fase 6 ampliada: catálogo, experiencia móvil y herramientas de tienda
+
+Esta fase conserva el catálogo offline ya iniciado y añade una capa transversal obligatoria de fluidez y navegación móvil.
+
+### Alcance
+- Optimizar el arranque y el selector de usuarios. Las comprobaciones de configuración inicial se consultan una sola vez y se invalidan cuando cambia el estado del asistente.
+- Ejecutar el cálculo de hashes PIN fuera del isolate de interfaz para evitar bloqueos durante autenticación y creación de usuarios.
+- Formularios de alta y edición como pantallas integradas en la navegación, no como diálogos flotantes.
+- Botón visible para regresar, botón Atrás de Android y gestos del sistema sin cerrar accidentalmente la aplicación.
+- Alta y edición de productos dentro de la interfaz.
+- Escáner con cámara para EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF, Codabar y QR.
+- Consulta offline de producto por código de barras.
+- Checador de precios con escaneo y captura manual; muestra nombre, categoría, unidad y precio vigente.
+- Alta rápida de un producto nuevo con el código ya capturado cuando el escaneo no encuentre coincidencia.
+- Los formularios conservan validaciones, unicidad de código/SKU y almacenamiento monetario en centavos enteros.
+
+### Reglas de experiencia
+- Ningún formulario principal de operación debe depender de un cuadro de diálogo.
+- Las pantallas secundarias se integran al shell y muestran un botón de regreso; se ocultan temporalmente las barras de navegación principales para dar espacio al trabajo.
+- La cámara se activa únicamente al abrir el escáner y se libera al salir.
+- El escaneo no crea ni modifica productos por sí solo: primero consulta el catálogo y solicita una acción explícita.
+- El checador solo consulta productos activos y funciona sin Internet.
+- No se debe hacer trabajo criptográfico costoso en el hilo de interfaz.
+- Cada nueva pantalla debe probarse en tamaño móvil y navegación de regreso.
+
+### Criterios de aceptación
+1. El inicio y selector de usuario no ejecutan consultas repetidas de bootstrap en cada redirección.
+2. El hash PIN se calcula fuera del isolate de interfaz y conserva compatibilidad con hashes existentes.
+3. Alta y edición de producto funcionan como pantallas integradas y regresan al catálogo sin cerrar la app.
+4. Alta de usuario y confirmación de PIN biométrico usan pantallas integradas.
+5. El escáner detecta los formatos listados, evita procesar dos veces el mismo resultado y libera la cámara al salir.
+6. Un código existente abre el producto correspondiente; un código desconocido permite iniciar el alta con el código precargado.
+7. El checador consulta por cámara o entrada manual y muestra el precio local correcto.
+8. Las pruebas cubren navegación de regreso, alta de producto y consulta de precio.
+9. Análisis estricto, pruebas completas, compilación Android y publicación de artefacto deben terminar en verde.
+
+### Nota de compatibilidad del escáner
+La revisión del repositorio disponible eShokTech/eShokFixMobile no encontró una implementación de cámara o lector de códigos de barras en sus archivos actuales. Por ello, esta fase implementa el flujo de lectura nativo con mobile_scanner y lo integra al catálogo local; no se atribuyen al otro repositorio comportamientos de escaneo que no están presentes en su código fuente.

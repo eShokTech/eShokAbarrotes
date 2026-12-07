@@ -95,6 +95,25 @@ void main() {
     );
   });
 
+  test('consulta por código de barras y excluye productos archivados', () async {
+    final product = await repository.save(
+      name: 'Leche entera 1 L',
+      category: 'Lácteos',
+      barcode: '7501234567890',
+      costCents: 1800,
+      priceCents: 2500,
+      unit: 'pza',
+      minimumStock: 2,
+    );
+
+    expect(
+      (await repository.findByBarcode(' 7501234567890 '))?.id,
+      product.id,
+    );
+    await repository.setActive(product.id, false);
+    expect(await repository.findByBarcode('7501234567890'), isNull);
+  });
+
   test('actualiza y archiva sin borrar el producto', () async {
     final product = await repository.save(
       name: 'Galletas',

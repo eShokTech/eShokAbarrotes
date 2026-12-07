@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../app/app_startup_state.dart';
+import '../../../core/logging/app_logger.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/business_settings_provider.dart';
@@ -69,7 +71,9 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
       );
 
       ref.invalidate(currentBusinessSettingsProvider);
-      if (mounted) context.go('/');
+      ref.invalidate(appStartupStateProvider);
+      AppLogger.info('onboarding: tienda guardada; abrir configuración de acceso');
+      if (mounted) context.go('/configuracion-acceso');
     } catch (_) {
       if (mounted) {
         setState(() {

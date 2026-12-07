@@ -11,6 +11,12 @@ class UserRepository {
 
   Future<List<AppUser>> listUsers() => (db.select(db.appUsers)..orderBy([(user) => OrderingTerm.asc(user.displayName)])).get();
 
+  Future<List<AppUser>> listActiveUsers() =>
+      (db.select(db.appUsers)
+            ..where((user) => user.isActive.equals(true))
+            ..orderBy([(user) => OrderingTerm.asc(user.displayName)]))
+          .get();
+
   Future<AppUser?> findById(String id) => (db.select(db.appUsers)..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<String> _nextUsername(String displayName) async {
@@ -36,6 +42,7 @@ class UserRepository {
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
     final salt = createSalt();
+    final pinHash = await derivePinHashAsync(pin, salt);
 
     await db.transaction(() async {
       await db.into(db.appUsers).insert(AppUsersCompanion.insert(
@@ -43,7 +50,7 @@ class UserRepository {
         displayName: name,
         username: username,
         pinSalt: salt,
-        pinHash: derivePinHash(pin, salt),
+        pinHash: pinHash,
         role: role.name,
         createdAt: now,
         updatedAt: now,
@@ -64,7 +71,7 @@ class UserRepository {
       throw UserLockedException(lockedUntil);
     }
 
-    final actualHash = derivePinHash(pin, user.pinSalt);
+    final actualHash = await derivePinHashAsync(pin, user.pinSalt);
     if (!constantTimeEquals(actualHash, user.pinHash)) {
       final attempts = user.failedAttempts + 1;
       final newLock = attempts >= 5 ? now.add(const Duration(minutes: 5)) : null;
