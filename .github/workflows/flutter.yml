@@ -76,19 +76,6 @@ jobs:
           fi
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
 
-      - name: Guardar firma de desarrollo para próximas compilaciones
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ! gh release view internal-dev-signing-key >/dev/null 2>&1; then
-            gh release create internal-dev-signing-key \
-              "$HOME/.android/debug.keystore#eshok-development-debug.keystore" \
-              --prerelease \
-              --title "Clave pública de firma de desarrollo" \
-              --notes "Clave exclusiva para APKs de desarrollo. Nunca usar para distribución comercial."
-          fi
-
       - name: Resolver dependencias
         run: flutter pub get
 
@@ -106,6 +93,19 @@ jobs:
 
       - name: Compilar APK de depuración
         run: flutter build apk --debug --build-name="$APP_BUILD_NAME" --build-number="$GITHUB_RUN_NUMBER"
+
+      - name: Guardar firma de desarrollo para próximas compilaciones
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view internal-dev-signing-key >/dev/null 2>&1; then
+            gh release create internal-dev-signing-key \
+              "$HOME/.android/debug.keystore#eshok-development-debug.keystore" \
+              --prerelease \
+              --title "Clave pública de firma de desarrollo" \
+              --notes "Clave exclusiva para APKs de desarrollo. Nunca usar para distribución comercial."
+          fi
 
       - name: Crear manifiesto de actualización
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

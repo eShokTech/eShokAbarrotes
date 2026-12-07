@@ -65,6 +65,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
         taxEnabled: _taxEnabled,
         taxRateBasisPoints: taxRate,
         pricesIncludeTax: _pricesIncludeTax,
+        updateChannel: 'development',
       );
 
       ref.invalidate(currentBusinessSettingsProvider);

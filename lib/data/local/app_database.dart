@@ -74,7 +74,7 @@ class BusinessSettings extends Table {
   IntColumn get quantityDecimalPlaces =>
       integer().withDefault(const Constant(0))();
   TextColumn get updateChannel =>
-      text().withDefault(const Constant('stable'))();
+      text().withDefault(const Constant('development'))();
   TextColumn get appManagerStatus =>
       text().withDefault(const Constant('not_linked'))();
   TextColumn get appManagerInstanceId => text().nullable()();

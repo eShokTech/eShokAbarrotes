@@ -34,7 +34,7 @@ Esta fase se adelanta por decisión de producto del 2026-12-06. El motivo es hab
 - Estable: releases no marcados como prerelease.
 - Beta: releases prerelease cuyo tag contiene `-beta`.
 - Desarrollo: releases prerelease cuyo tag comienza con `dev-`.
-- El canal se conserva desde la configuración de fase 2.
+- El canal se conserva desde la configuración de fase 2. Las instalaciones nuevas usan Desarrollo por defecto durante la etapa de pruebas; el usuario puede cambiar a Beta o Estable desde Configuración.
 - Un canal no debe recibir artefactos de otro canal por error.
 - El workflow publica automáticamente un prerelease de desarrollo solo después de que el análisis, pruebas y compilación hayan pasado en un push a main.
 - Los PR y ejecuciones manuales de CI no publican releases.

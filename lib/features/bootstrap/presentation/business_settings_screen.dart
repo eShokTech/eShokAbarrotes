@@ -275,9 +275,9 @@ class _BusinessSettingsFormState
                   label: 'Canal de actualizaciones',
                   value: _updateChannel,
                   values: const {
-                    'stable': 'Estable · Recomendado',
+                    'stable': 'Estable · Próximamente',
                     'beta': 'Beta · Funciones en prueba',
-                    'development': 'Desarrollo · Versiones internas',
+                    'development': 'Desarrollo · Recomendado',
                   },
                   onChanged: (value) => setState(() => _updateChannel = value),
                 ),

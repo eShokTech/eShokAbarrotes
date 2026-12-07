@@ -74,6 +74,7 @@ void main() {
     expect(settings.onboardingCompleted, isTrue);
     expect(settings.installationId, isNotEmpty);
     expect(settings.businessId, isNotEmpty);
+    expect(settings.updateChannel, 'development');
   });
 
   testWidgets('muestra inicio y permite navegar en teléfono', (tester) async {
