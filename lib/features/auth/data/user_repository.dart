@@ -43,7 +43,7 @@ class UserRepository {
         displayName: name,
         username: username,
         pinSalt: salt,
-        pinHash: derivePinHash(pin, salt),
+        pinHash: await derivePinHashAsync(pin, salt),
         role: role.name,
         createdAt: now,
         updatedAt: now,
@@ -64,7 +64,7 @@ class UserRepository {
       throw UserLockedException(lockedUntil);
     }
 
-    final actualHash = derivePinHash(pin, user.pinSalt);
+    final actualHash = await derivePinHashAsync(pin, user.pinSalt);
     if (!constantTimeEquals(actualHash, user.pinHash)) {
       final attempts = user.failedAttempts + 1;
       final newLock = attempts >= 5 ? now.add(const Duration(minutes: 5)) : null;
