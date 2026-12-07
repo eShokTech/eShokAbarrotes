@@ -178,4 +178,4 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   ref.onDispose(router.dispose);
   return router;
-}
+});
