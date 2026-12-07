@@ -96,17 +96,18 @@ class InventoryRepository {
     );
   }
 
-  Future<InventoryPreferencesData> getPreferences() async {
+  Future<InventoryPreference> getPreferences() async {
     final current = await database.select(database.inventoryPreferences).getSingleOrNull();
     if (current != null) return current;
     final now = DateTime.now().toUtc();
-    await database.into(database.inventoryPreferences).insertOnConflictDoNothing(
+    await database.into(database.inventoryPreferences).insert(
       InventoryPreferencesCompanion.insert(updatedAt: now),
+      mode: InsertMode.insertOrIgnore,
     );
     return (database.select(database.inventoryPreferences)..where((row) => row.id.equals(1))).getSingle();
   }
 
-  Future<InventoryPreferencesData> savePreferences({
+  Future<InventoryPreference> savePreferences({
     required bool lowStockAlertsEnabled, required bool outOfStockAlertsEnabled,
   }) async {
     final now = DateTime.now().toUtc();
