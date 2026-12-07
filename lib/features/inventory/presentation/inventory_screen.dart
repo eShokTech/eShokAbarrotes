@@ -17,7 +17,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   final _search = TextEditingController();
   late Future<List<Product>> _products;
   late Future<({int products, int units, int lowStock, int outOfStock})> _summary;
-  late Future<InventoryPreferencesData> _preferences;
+  late Future<InventoryPreference> _preferences;
   late Future<List<Product>> _alerts;
 
   @override
@@ -45,7 +45,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     if (saved == true && mounted) setState(_reload);
   }
 
-  Future<void> _saveAlertPreferences(InventoryPreferencesData current, {
+  Future<void> _saveAlertPreferences(InventoryPreference current, {
     bool? low, bool? out,
   }) async {
     await ref.read(inventoryRepositoryProvider).savePreferences(
@@ -95,7 +95,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
               );
             },
           ),
-          FutureBuilder<InventoryPreferencesData>(
+          FutureBuilder<InventoryPreference>(
             future: _preferences,
             builder: (context, snapshot) {
               final preferences = snapshot.data;
