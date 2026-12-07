@@ -16,7 +16,7 @@ void main() {
     return AppUpdateManifest.fromJson({
       'schemaVersion': 1,
       'applicationId': UpdateService.applicationId,
-      'version': '0.1.2-dev.1',
+      'version': '0.1.0.001',
       'versionCode': 42,
       'channel': 'development',
       'minSupportedVersionCode': 1,
@@ -118,7 +118,7 @@ void main() {
     Map<String, dynamic> updateManifest(int versionCode) => {
       'schemaVersion': 1,
       'applicationId': UpdateService.applicationId,
-      'version': '0.1.1',
+      'version': '0.1.0.002',
       'versionCode': versionCode,
       'channel': 'development',
       'minSupportedVersionCode': 1,

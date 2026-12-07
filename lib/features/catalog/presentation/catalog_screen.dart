@@ -19,16 +19,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   void initState() { super.initState(); _productsFuture = ref.read(productRepositoryProvider).list(); }
   @override
   void dispose() { _search.dispose(); super.dispose(); }
-  void _reload() => _productsFuture = ref.read(productRepositoryProvider).list(search: _search.text, includeInactive: _includeInactive);
+  void _reload() {\n    _productsFuture = ref.read(productRepositoryProvider).list(\n      search: _search.text,\n      includeInactive: _includeInactive,\n    );\n  }
   Future<void> _showEditor({Product? product}) async {
     final saved = await context.push<bool>(product == null ? '/inventario/producto/nuevo' : '/inventario/producto/editar', extra: product);
     if (saved == true && mounted) {
-      setState(_reload);
+      setState(() { _reload(); });
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(product == null ? 'Producto guardado.' : 'Producto actualizado.')));
     }
   }
   Future<void> _toggleActive(Product product) async {
-    try { await ref.read(productRepositoryProvider).setActive(product.id, !product.isActive); if (mounted) { setState(_reload); } }
+    try { await ref.read(productRepositoryProvider).setActive(product.id, !product.isActive); if (mounted) { setState(() { _reload(); }); } }
     catch (_) { if (mounted) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cambiar el estado del producto.'))); } }
   }
   String _currency(int cents) => NumberFormat.currency(locale: 'es_MX', symbol: r'$').format(cents / 100);
@@ -44,9 +44,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       OutlinedButton.icon(onPressed: () => context.push('/inventario/precios'),
         icon: const Icon(Icons.price_check_outlined), label: const Text('Checador de precios')),
       const SizedBox(height: 16),
-      TextField(controller: _search, onChanged: (_) => setState(_reload),
+      TextField(controller: _search, onChanged: (_) => setState(() { _reload(); }),
         decoration: InputDecoration(hintText: 'Buscar por nombre, código o SKU', prefixIcon: const Icon(Icons.search),
-          suffixIcon: _search.text.isEmpty ? null : IconButton(tooltip: 'Limpiar búsqueda', onPressed: () { _search.clear(); setState(_reload); }, icon: const Icon(Icons.close)),
+          suffixIcon: _search.text.isEmpty ? null : IconButton(tooltip: 'Limpiar búsqueda', onPressed: () { _search.clear(); setState(() { _reload(); }); }, icon: const Icon(Icons.close)),
           border: const OutlineInputBorder())),
       const SizedBox(height: 8),
       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Mostrar productos archivados'), value: _includeInactive,
