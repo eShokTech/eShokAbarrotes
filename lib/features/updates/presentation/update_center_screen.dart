@@ -170,6 +170,11 @@ class _UpdateCenterScreenState extends ConsumerState<UpdateCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final selectedChannel =
+        ref.watch(currentBusinessSettingsProvider).valueOrNull?.updateChannel;
+    final channelText = selectedChannel == null
+        ? 'No configurado'
+        : _channelLabel(selectedChannel);
     return Scaffold(
       appBar: AppBar(title: const Text('Actualizaciones')),
       body: SafeArea(
@@ -212,6 +217,7 @@ class _UpdateCenterScreenState extends ConsumerState<UpdateCenterScreen> {
                         const SizedBox(height: 14),
                         Text('Versión instalada: ${info.version}'),
                         Text('Código de compilación: ${info.buildNumber}'),
+                        Text('Canal de actualizaciones: $channelText'),
                         const SizedBox(height: 8),
                         const Text(
                           'Las actualizaciones se consultan desde GitHub. Tus datos locales se conservan al instalar una versión firmada con la misma identidad de aplicación.',
