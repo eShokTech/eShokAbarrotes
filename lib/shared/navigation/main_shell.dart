@@ -61,6 +61,30 @@ class MainShell extends ConsumerWidget {
     final currentIndex = navigationShell.currentIndex;
     final updateState = ref.watch(availableAppUpdateProvider);
     final updateAvailable = updateState.hasValue && updateState.value != null;
+
+    ref.listen(availableAppUpdateProvider, (previous, next) {
+      final manifest = next.valueOrNull;
+      if (manifest == null || previous?.valueOrNull != null) {
+        return;
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) {
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Hay una actualización de eShokAbarrotes (${manifest.version}).',
+            ),
+            duration: const Duration(seconds: 8),
+            action: SnackBarAction(
+              label: 'Ver',
+              onPressed: () => context.push('/actualizaciones'),
+            ),
+          ),
+        );
+      });
+    });
     final isSubpage = location != '/' && location != '/caja' && location != '/inventario';
     final pageTitle = switch (location) {
       '/inventario/producto/nuevo' => 'Nuevo producto',
