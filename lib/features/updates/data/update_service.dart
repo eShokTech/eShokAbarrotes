@@ -102,27 +102,39 @@ class UpdateService {
         continue;
       }
 
-      final manifestResponse = await _client.get(manifestUri);
-      if (manifestResponse.statusCode != 200) {
-        throw const UpdateException(
-          'No pudimos descargar los datos de la actualización.',
+      // Una instalación nueva puede encontrar releases históricos del mismo
+      // canal con manifiestos de esquemas/versiones anteriores. Un manifiesto
+      // antiguo inválido no debe bloquear la comprobación de releases actuales.
+      try {
+        final manifestResponse = await _client.get(manifestUri);
+        if (manifestResponse.statusCode != 200) {
+          continue;
+        }
+
+        final manifestJson = jsonDecode(manifestResponse.body);
+        if (manifestJson is! Map<String, dynamic>) {
+          continue;
+        }
+
+        final manifest = AppUpdateManifest.fromJson(
+          manifestJson,
+          expectedApplicationId: applicationId,
+          expectedChannel: channel,
         );
-      }
-
-      final manifestJson = jsonDecode(manifestResponse.body);
-      if (manifestJson is! Map<String, dynamic>) {
-        throw const UpdateException('El manifiesto de actualización está dañado.');
-      }
-
-      final manifest = AppUpdateManifest.fromJson(
-        manifestJson,
-        expectedApplicationId: applicationId,
-        expectedChannel: channel,
-      );
-      if (manifest.isNewerThan(installedVersionCode) &&
-          (newestUpdate == null ||
-              manifest.versionCode > newestUpdate.versionCode)) {
-        newestUpdate = manifest;
+        if (manifest.isNewerThan(installedVersionCode) &&
+            (newestUpdate == null ||
+                manifest.versionCode > newestUpdate.versionCode)) {
+          newestUpdate = manifest;
+        }
+      } on FormatException {
+        // Ignora manifiestos antiguos/incompatibles y continúa con los demás.
+        continue;
+      } on TypeError {
+        // Un JSON histórico con tipos incorrectos tampoco debe detener el canal.
+        continue;
+      } on http.ClientException {
+        // Un asset histórico inaccesible se omite; otros releases pueden servir.
+        continue;
       }
     }
 
