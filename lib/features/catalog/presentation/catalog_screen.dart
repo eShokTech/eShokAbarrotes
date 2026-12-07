@@ -199,18 +199,25 @@ class _EmptyCatalog extends StatelessWidget {
   final VoidCallback onCreate;
 
   @override
-  Widget build(BuildContext context) => Center(child: Padding(
-    padding: const EdgeInsets.all(28),
-    child: Column(mainAxisSize: MainAxisSize.min, children: [
-      const CircleAvatar(radius: 34, backgroundColor: Color(0xFFF0EAF9), foregroundColor: Color(0xFF6C4AB6), child: Icon(Icons.inventory_2_outlined, size: 32)),
-      const SizedBox(height: 14),
-      Text(hasSearch ? 'No encontramos productos' : 'Tu catálogo está vacío', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
-      Text(hasSearch ? 'Prueba con otro nombre, código de barras o SKU.' : 'Agrega tu primer producto para comenzar a organizar la mercancía.', textAlign: TextAlign.center),
-      if (!hasSearch) ...[
-        const SizedBox(height: 14),
-        FilledButton.icon(onPressed: onCreate, icon: const Icon(Icons.add), label: const Text('Agregar primer producto')),
-      ],
-    ]),
-  ));
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight - 32),
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const CircleAvatar(radius: 28, backgroundColor: Color(0xFFF0EAF9), foregroundColor: Color(0xFF6C4AB6), child: Icon(Icons.inventory_2_outlined, size: 28)),
+            const SizedBox(height: 10),
+            Text(hasSearch ? 'No encontramos productos' : 'Tu catálogo está vacío', textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(hasSearch ? 'Prueba con otro nombre, código de barras o SKU.' : 'Agrega tu primer producto para comenzar a organizar la mercancía.', textAlign: TextAlign.center),
+            if (!hasSearch) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(onPressed: onCreate, icon: const Icon(Icons.add), label: const Text('Agregar primer producto')),
+            ],
+          ]),
+        ),
+      ),
+    ),
+  );
 }
