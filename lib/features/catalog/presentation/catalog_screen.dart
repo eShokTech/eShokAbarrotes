@@ -19,7 +19,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   void initState() { super.initState(); _productsFuture = ref.read(productRepositoryProvider).list(); }
   @override
   void dispose() { _search.dispose(); super.dispose(); }
-  void _reload() {\n    _productsFuture = ref.read(productRepositoryProvider).list(\n      search: _search.text,\n      includeInactive: _includeInactive,\n    );\n  }
+  void _reload() {
+    _productsFuture = ref.read(productRepositoryProvider).list(
+      search: _search.text,
+      includeInactive: _includeInactive,
+    );
+  }
   Future<void> _showEditor({Product? product}) async {
     final saved = await context.push<bool>(product == null ? '/inventario/producto/nuevo' : '/inventario/producto/editar', extra: product);
     if (saved == true && mounted) {
