@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'app_startup_state.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
@@ -24,24 +25,22 @@ import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final database = ref.watch(appDatabaseProvider);
+  ref.watch(appDatabaseProvider);
   final session = ref.watch(authSessionProvider);
 
   final router = GoRouter(
     refreshListenable: session,
     initialLocation: '/',
     redirect: (context, state) async {
-      final settings =
-          await database.select(database.businessSettings).getSingleOrNull();
+      final startup = await ref.read(appStartupStateProvider.future);
       final path = state.matchedLocation;
       final setupPath = path == '/configuracion-inicial';
 
-      if (settings == null || !settings.onboardingCompleted) {
+      if (!startup.businessConfigured) {
         return setupPath ? null : '/configuracion-inicial';
       }
 
-      final users = await database.select(database.appUsers).get();
-      if (users.isEmpty) {
+      if (!startup.hasUsers) {
         return path == '/configuracion-acceso' ? null : '/configuracion-acceso';
       }
 
