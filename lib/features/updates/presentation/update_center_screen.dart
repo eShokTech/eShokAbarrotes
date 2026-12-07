@@ -31,15 +31,6 @@ class _UpdateCenterScreenState extends ConsumerState<UpdateCenterScreen> {
   String? _message;
   bool _isError = false;
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _checkForUpdate();
-      }
-    });
-  }
 
   Future<void> _checkForUpdate() async {
     if (_checking || _downloading) {
