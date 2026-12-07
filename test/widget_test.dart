@@ -258,6 +258,7 @@ void main() {
       findsOneWidget,
     );
   });
+
   testWidgets('cancelar el alta de producto cierra el formulario sin errores', (
     tester,
   ) async {
@@ -271,15 +272,27 @@ void main() {
     await pumpApp(tester, database);
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nuevo producto'));
+
+    final openProductButton = find.widgetWithText(
+      FloatingActionButton,
+      'Nuevo producto',
+    );
+    expect(openProductButton, findsOneWidget);
+    await tester.tap(openProductButton);
     await tester.pumpAndSettle();
 
-    expect(find.text('Nuevo producto'), findsOneWidget);
-    await tester.tap(find.text('Cancelar'));
+    final dialog = find.byType(AlertDialog);
+    expect(dialog, findsOneWidget);
+    expect(
+      find.descendant(of: dialog, matching: find.text('Nuevo producto')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.widgetWithText(TextButton, 'Cancelar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nuevo producto'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(openProductButton, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
-
 }
