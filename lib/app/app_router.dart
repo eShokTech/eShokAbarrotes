@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
 import '../data/local/app_database.dart';
+import '../data/local/app_database_provider.dart';
 import '../features/auth/domain/auth_policy.dart';
 import '../features/auth/presentation/access_setup_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
