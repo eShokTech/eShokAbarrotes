@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_startup_state.dart';
+import '../../../core/logging/app_logger.dart';
 
 import '../data/user_repository.dart';
 import '../domain/auth_policy.dart';
@@ -35,11 +37,11 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
         role: UserRole.administrator,
       );
       if (!mounted) return;
-      // Autentica primero: el router consulta la BD ya confirmada y redirige a Inicio.
+      // La transacción del usuario ya terminó. Autentica y navega explícitamente al inicio.
       ref.read(authSessionProvider).signIn(user);
       ref.invalidate(appStartupStateProvider);
-      // signIn notifica al GoRouter; el redirect abandona la pantalla de configuración
-      // cuando detecta que ya existe un Administrador autenticado.
+      AppLogger.info('onboarding: Administrador creado y autenticado; abrir Inicio');
+      if (mounted) context.go('/');
     } catch (exception) {
       if (mounted) {
         setState(() {
