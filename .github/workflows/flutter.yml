@@ -166,6 +166,29 @@ jobs:
             --title "Desarrollo $APP_BUILD_NAME ($GITHUB_RUN_NUMBER)" \
             --notes "Compilación automática validada por análisis estricto, pruebas y build Android."
 
+      - name: Crear puente único para instalaciones con canal anterior
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="legacy-channel-bridge"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "El puente de migración ya existe; no se reemplaza."
+            exit 0
+          fi
+          python3 tool/create_update_manifest.py \
+            --apk build/eshok-abarrotes.apk \
+            --tag "$TAG" \
+            --version "$APP_BUILD_NAME" \
+            --version-code "$GITHUB_RUN_NUMBER" \
+            --channel stable \
+            --output build/legacy-channel-update.json
+          gh release create "$TAG" \
+            build/eshok-abarrotes.apk \
+            build/legacy-channel-update.json#eshok-abarrotes-update.json \
+            --title "Compatibilidad de actualización para instalaciones anteriores" \
+            --notes "Publicación puente de una sola vez. Migra instalaciones antiguas al canal Desarrollo y conserva sus datos locales."
+
 
       - name: Generar diagnóstico incluso si falla una etapa
         if: always()
