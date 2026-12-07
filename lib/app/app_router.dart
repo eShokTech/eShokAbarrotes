@@ -27,7 +27,9 @@ import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final session = ref.watch(authSessionProvider);
+  // Mantén una sola instancia del router. refreshListenable actualiza los redirects
+  // cuando cambia la sesión sin destruir la pila de navegación activa.
+  final session = ref.read(authSessionProvider);
 
   final router = GoRouter(
     refreshListenable: session,
