@@ -166,6 +166,31 @@ jobs:
             --title "Desarrollo $APP_BUILD_NAME ($GITHUB_RUN_NUMBER)" \
             --notes "Compilación automática validada por análisis estricto, pruebas y build Android."
 
+      - name: Actualizar manifiesto puente para instalaciones antiguas de Desarrollo
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Las instalaciones antiguas inspeccionan primero dev-52. Mantener
+          # ahí un manifiesto puente evita que una versión vieja del actualizador
+          # se detenga al encontrar un lanzamiento histórico que ya no es nuevo.
+          LEGACY_TAG="dev-52"
+          if gh release view "$LEGACY_TAG" >/dev/null 2>&1; then
+            TAG="dev-$GITHUB_RUN_NUMBER"
+            python3 tool/create_update_manifest.py \
+              --apk build/eshok-abarrotes.apk \
+              --tag "$TAG" \
+              --version "$APP_BUILD_NAME" \
+              --version-code "$GITHUB_RUN_NUMBER" \
+              --channel development \
+              --output build/legacy-development-update.json
+            gh release upload "$LEGACY_TAG" \
+              build/legacy-development-update.json#eshok-abarrotes-update.json \
+              --clobber
+          else
+            echo "No existe el release histórico $LEGACY_TAG; se omite el puente."
+          fi
+
       - name: Crear puente único para instalaciones con canal anterior
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
