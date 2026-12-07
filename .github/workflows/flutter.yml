@@ -52,10 +52,18 @@ jobs:
           cache: true
 
       - name: Generar plataforma Android
-        run: flutter create --org com.eshoktech --project-name eshok_abarrotes --platforms=android .
+        id: android_platform
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          flutter create --org com.eshoktech --project-name eshok_abarrotes --platforms=android . 2>&1 | tee diagnostics/android-platform.log
 
       - name: Preparar Android y autenticación biométrica
-        run: python3 tool/prepare_android.py
+        id: prepare_android
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          python3 tool/prepare_android.py 2>&1 | tee diagnostics/prepare-android.log
 
       - name: Restaurar o generar firma de desarrollo persistente
         env:
@@ -77,22 +85,46 @@ jobs:
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
 
       - name: Resolver dependencias
-        run: flutter pub get
+        id: dependencies
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          flutter pub get 2>&1 | tee diagnostics/dependencies.log
 
       - name: Generar código Drift
-        run: dart run build_runner build
+        id: drift
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          dart run build_runner build 2>&1 | tee diagnostics/drift.log
 
       - name: Aplicar formato Dart
-        run: dart format lib test
+        id: format
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          dart format lib test 2>&1 | tee diagnostics/format.log
 
       - name: Análisis estricto
-        run: dart analyze --fatal-infos --fatal-warnings
+        id: analyze
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          dart analyze --fatal-infos --fatal-warnings 2>&1 | tee diagnostics/analyze.log
 
       - name: Pruebas
-        run: flutter test --reporter expanded
+        id: tests
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          flutter test --reporter expanded 2>&1 | tee diagnostics/tests.log
 
       - name: Compilar APK de depuración
-        run: flutter build apk --debug --build-name="$APP_BUILD_NAME" --build-number="$GITHUB_RUN_NUMBER"
+        id: apk
+        run: |
+          mkdir -p diagnostics
+          set -o pipefail
+          flutter build apk --debug --build-name="$APP_BUILD_NAME" --build-number="$GITHUB_RUN_NUMBER" 2>&1 | tee diagnostics/apk-build.log
 
       - name: Preparar nombre estable del APK
         run: cp build/app/outputs/flutter-apk/app-debug.apk build/eshok-abarrotes.apk
@@ -133,6 +165,50 @@ jobs:
             --prerelease \
             --title "Desarrollo $APP_BUILD_NAME ($GITHUB_RUN_NUMBER)" \
             --notes "Compilación automática validada por análisis estricto, pruebas y build Android."
+
+
+      - name: Generar diagnóstico incluso si falla una etapa
+        if: always()
+        env:
+          ANDROID_PLATFORM_OUTCOME: ${{ steps.android_platform.outcome }}
+          PREPARE_ANDROID_OUTCOME: ${{ steps.prepare_android.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          DRIFT_OUTCOME: ${{ steps.drift.outcome }}
+          FORMAT_OUTCOME: ${{ steps.format.outcome }}
+          ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
+          TESTS_OUTCOME: ${{ steps.tests.outcome }}
+          APK_OUTCOME: ${{ steps.apk.outcome }}
+        run: |
+          mkdir -p diagnostics
+          {
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Commit: $GITHUB_SHA"
+            echo "Branch/ref: $GITHUB_REF"
+            echo "Event: $GITHUB_EVENT_NAME"
+            echo "Runner: $RUNNER_OS / $RUNNER_ARCH"
+            echo "Flutter version:"
+            flutter --version 2>&1 || true
+            echo "Dart version:"
+            dart --version 2>&1 || true
+            echo "Java version:"
+            java -version 2>&1 || true
+            echo "Python version:"
+            python3 --version 2>&1 || true
+            echo "Step outcomes:"
+            env | grep -E '^(ANDROID_PLATFORM|PREPARE_ANDROID|DEPENDENCIES|DRIFT|FORMAT|ANALYZE|TESTS|APK)_OUTCOME=' | sort
+            echo "Flutter doctor:"
+            flutter doctor -v 2>&1 || true
+          } > diagnostics/environment.txt
+          python3 tool/summarize_ci_diagnostics.py --output diagnostics/report.md
+
+      - name: Publicar paquete de diagnóstico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eshok-abarrotes-diagnostics-${{ github.run_number }}
+          path: diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Publicar APK de validación
         uses: actions/upload-artifact@v4
