@@ -13,6 +13,9 @@ parser.add_argument("--apk", required=True)
 parser.add_argument("--tag", required=True)
 parser.add_argument("--version", required=True)
 parser.add_argument("--version-code", required=True, type=int)
+parser.add_argument(
+    "--channel", choices=("stable", "beta", "development"), default="development"
+)
 parser.add_argument("--output", required=True)
 args = parser.parse_args()
 
@@ -32,7 +35,7 @@ manifest = {
     "applicationId": "com.eshoktech.eshok_abarrotes",
     "version": args.version,
     "versionCode": args.version_code,
-    "channel": "development",
+    "channel": args.channel,
     "minSupportedVersionCode": 1,
     "apkUrl": (
         "https://github.com/eShokTech/eShokAbarrotes/releases/download/"
@@ -41,7 +44,7 @@ manifest = {
     "sha256": digest.hexdigest(),
     "sizeBytes": apk_path.stat().st_size,
     "releaseNotes": (
-        "Compilación automática del canal Desarrollo. "
+        f"Compilación automática del canal {args.channel}. "
         "Incluye los cambios del commit publicado en esta ejecución."
     ),
     "publishedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
