@@ -58,8 +58,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: AppContent(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
           Row(children: [
             const Expanded(child: Text('Existencias', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800))),
@@ -151,15 +151,16 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          Expanded(
-            child: FutureBuilder<List<Product>>(
+          FutureBuilder<List<Product>>(
               future: _products,
               builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+                if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()));
                 if (snapshot.hasError) return const Center(child: Text('No se pudo cargar el inventario.'));
                 final products = snapshot.data ?? const <Product>[];
-                if (products.isEmpty) return const Center(child: Text('No hay productos activos.'));
+                if (products.isEmpty) return const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('No hay productos activos.')));
                 return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: products.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -189,7 +190,6 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 );
               },
             ),
-          ),
           const SizedBox(height: 4),
           OutlinedButton.icon(
             onPressed: () => context.push('/inventario/precios'),
