@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,9 +31,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // Mantén una sola instancia del router. refreshListenable actualiza los redirects
   // cuando cambia la sesión sin destruir la pila de navegación activa.
   final session = ref.read(authSessionProvider);
+  final startupRefresh = _RouterRefreshNotifier();
+  ref.listen(appStartupStateProvider, (previous, next) {
+    startupRefresh.refresh();
+  });
 
   final router = GoRouter(
-    refreshListenable: session,
+    refreshListenable: Listenable.merge([session, startupRefresh]),
     initialLocation: '/',
     debugLogDiagnostics: true,
     redirect: (context, state) async {
@@ -168,6 +173,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    startupRefresh.dispose();
+  });
   return router;
 });
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
