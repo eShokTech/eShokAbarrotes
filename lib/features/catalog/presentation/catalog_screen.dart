@@ -37,110 +37,37 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   }
 
   Future<void> _showEditor({Product? product}) async {
-    final formKey = GlobalKey<FormState>();
-    final name = TextEditingController(text: product?.name ?? '');
-    final category = TextEditingController(text: product?.category ?? 'General');
-    final description = TextEditingController(text: product?.description ?? '');
-    final barcode = TextEditingController(text: product?.barcode ?? '');
-    final sku = TextEditingController(text: product?.sku ?? '');
-    final cost = TextEditingController(text: _moneyInput(product?.costCents ?? 0));
-    final price = TextEditingController(text: _moneyInput(product?.priceCents ?? 0));
-    final minimum = TextEditingController(text: (product?.minimumStock ?? 0).toString());
-    var unit = product?.unit ?? 'pza';
-
-    final accepted = await showDialog<bool>(
+    final result = await showDialog<_ProductEditorResult>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(product == null ? 'Nuevo producto' : 'Editar producto'),
-          scrollable: true,
-          content: SizedBox(
-            width: 480,
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(controller: name, autofocus: true, maxLength: 160, decoration: const InputDecoration(labelText: 'Nombre del producto', border: OutlineInputBorder()), validator: (value) => value == null || value.trim().isEmpty ? 'El nombre es obligatorio.' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: category, maxLength: 80, decoration: const InputDecoration(labelText: 'Categoría', border: OutlineInputBorder()), validator: (value) => value == null || value.trim().isEmpty ? 'Escribe una categoría.' : null),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: barcode, maxLength: 64, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Código de barras (opcional)', border: OutlineInputBorder(), prefixIcon: Icon(Icons.qr_code_2))),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: sku, maxLength: 40, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'SKU / clave interna (opcional)', border: OutlineInputBorder())),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: unit,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Unidad de venta', border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 'pza', child: Text('Pieza (pza)')),
-                      DropdownMenuItem(value: 'kg', child: Text('Kilogramo (kg)')),
-                      DropdownMenuItem(value: 'g', child: Text('Gramo (g)')),
-                      DropdownMenuItem(value: 'l', child: Text('Litro (L)')),
-                      DropdownMenuItem(value: 'ml', child: Text('Mililitro (ml)')),
-                      DropdownMenuItem(value: 'caja', child: Text('Caja')),
-                      DropdownMenuItem(value: 'paquete', child: Text('Paquete')),
-                      DropdownMenuItem(value: 'botella', child: Text('Botella')),
-                    ],
-                    onChanged: (value) => setDialogState(() => unit = value ?? unit),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(child: TextFormField(controller: cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Costo', prefixText: r'$ ', border: OutlineInputBorder()), validator: (value) => ProductRepository.parseMoneyToCents(value ?? '') == null ? 'Importe inválido.' : null)),
-                    const SizedBox(width: 10),
-                    Expanded(child: TextFormField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio de venta', prefixText: r'$ ', border: OutlineInputBorder()), validator: (value) { final cents = ProductRepository.parseMoneyToCents(value ?? ''); return cents == null || cents <= 0 ? 'Debe ser mayor a cero.' : null; })),
-                  ]),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: minimum, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Existencia mínima (para alertas futuras)', border: OutlineInputBorder()), validator: (value) { final parsed = int.tryParse(value ?? ''); return parsed == null || parsed < 0 ? 'Escribe una cantidad válida.' : null; }),
-                  const SizedBox(height: 10),
-                  TextFormField(controller: description, maxLength: 500, maxLines: 2, decoration: const InputDecoration(labelText: 'Descripción (opcional)', border: OutlineInputBorder())),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () { if (formKey.currentState!.validate()) { Navigator.pop(dialogContext, true); } }, child: Text(product == null ? 'Guardar producto' : 'Guardar cambios')),
-          ],
-        ),
-      ),
+      builder: (_) => _ProductEditorDialog(product: product),
     );
+    if (result == null || !mounted) return;
 
-    if (accepted == true && mounted) {
-      try {
-        await ref.read(productRepositoryProvider).save(
-          id: product?.id,
-          name: name.text,
-          category: category.text,
-          description: description.text,
-          barcode: barcode.text,
-          sku: sku.text,
-          costCents: ProductRepository.parseMoneyToCents(cost.text)!,
-          priceCents: ProductRepository.parseMoneyToCents(price.text)!,
-          unit: unit,
-          minimumStock: int.parse(minimum.text),
-        );
-        if (mounted) {
-          setState(_reload);
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(product == null ? 'Producto guardado.' : 'Producto actualizado.')));
-        }
-      } catch (exception) {
-        if (mounted) {
-          final message = exception is ProductValidationException ? exception.message : 'No se pudo guardar el producto. Revisa que el código y SKU no estén repetidos.';
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
-        }
-      }
+    try {
+      await ref.read(productRepositoryProvider).save(
+        id: product?.id,
+        name: result.name,
+        category: result.category,
+        description: result.description,
+        barcode: result.barcode,
+        sku: result.sku,
+        costCents: result.costCents,
+        priceCents: result.priceCents,
+        unit: result.unit,
+        minimumStock: result.minimumStock,
+      );
+      if (!mounted) return;
+      setState(_reload);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(product == null ? 'Producto guardado.' : 'Producto actualizado.')),
+      );
+    } catch (exception) {
+      if (!mounted) return;
+      final message = exception is ProductValidationException
+          ? exception.message
+          : 'No se pudo guardar el producto. Revisa que el código y SKU no estén repetidos.';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
     }
-
-    name.dispose();
-    category.dispose();
-    description.dispose();
-    barcode.dispose();
-    sku.dispose();
-    cost.dispose();
-    price.dispose();
-    minimum.dispose();
   }
 
   Future<void> _toggleActive(Product product) async {
@@ -241,6 +168,138 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         ),
       ]),
     ),
+  );
+}
+
+class _ProductEditorResult {
+  const _ProductEditorResult({
+    required this.name,
+    required this.category,
+    required this.description,
+    required this.barcode,
+    required this.sku,
+    required this.costCents,
+    required this.priceCents,
+    required this.unit,
+    required this.minimumStock,
+  });
+
+  final String name;
+  final String category;
+  final String description;
+  final String barcode;
+  final String sku;
+  final int costCents;
+  final int priceCents;
+  final String unit;
+  final int minimumStock;
+}
+
+class _ProductEditorDialog extends StatefulWidget {
+  const _ProductEditorDialog({required this.product});
+
+  final Product? product;
+
+  @override
+  State<_ProductEditorDialog> createState() => _ProductEditorDialogState();
+}
+
+class _ProductEditorDialogState extends State<_ProductEditorDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.product?.name ?? '');
+  late final _category = TextEditingController(text: widget.product?.category ?? 'General');
+  late final _description = TextEditingController(text: widget.product?.description ?? '');
+  late final _barcode = TextEditingController(text: widget.product?.barcode ?? '');
+  late final _sku = TextEditingController(text: widget.product?.sku ?? '');
+  late final _cost = TextEditingController(text: _moneyInput(widget.product?.costCents ?? 0));
+  late final _price = TextEditingController(text: _moneyInput(widget.product?.priceCents ?? 0));
+  late final _minimum = TextEditingController(text: (widget.product?.minimumStock ?? 0).toString());
+  late String _unit = widget.product?.unit ?? 'pza';
+
+  static String _moneyInput(int cents) =>
+      '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _category.dispose();
+    _description.dispose();
+    _barcode.dispose();
+    _sku.dispose();
+    _cost.dispose();
+    _price.dispose();
+    _minimum.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.of(context).pop(_ProductEditorResult(
+      name: _name.text.trim(),
+      category: _category.text.trim(),
+      description: _description.text.trim(),
+      barcode: _barcode.text.trim(),
+      sku: _sku.text.trim().toUpperCase(),
+      costCents: ProductRepository.parseMoneyToCents(_cost.text)!,
+      priceCents: ProductRepository.parseMoneyToCents(_price.text)!,
+      unit: _unit,
+      minimumStock: int.parse(_minimum.text),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(widget.product == null ? 'Nuevo producto' : 'Editar producto'),
+    scrollable: true,
+    content: SizedBox(
+      width: 480,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(controller: _name, autofocus: true, maxLength: 160, decoration: const InputDecoration(labelText: 'Nombre del producto', border: OutlineInputBorder()), validator: (value) => value == null || value.trim().isEmpty ? 'El nombre es obligatorio.' : null),
+            const SizedBox(height: 10),
+            TextFormField(controller: _category, maxLength: 80, decoration: const InputDecoration(labelText: 'Categoría', border: OutlineInputBorder()), validator: (value) => value == null || value.trim().isEmpty ? 'Escribe una categoría.' : null),
+            const SizedBox(height: 10),
+            TextFormField(controller: _barcode, maxLength: 64, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Código de barras (opcional)', border: OutlineInputBorder(), prefixIcon: Icon(Icons.qr_code_2))),
+            const SizedBox(height: 10),
+            TextFormField(controller: _sku, maxLength: 40, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'SKU / clave interna (opcional)', border: OutlineInputBorder())),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: _unit,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Unidad de venta', border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'pza', child: Text('Pieza (pza)')),
+                DropdownMenuItem(value: 'kg', child: Text('Kilogramo (kg)')),
+                DropdownMenuItem(value: 'g', child: Text('Gramo (g)')),
+                DropdownMenuItem(value: 'l', child: Text('Litro (L)')),
+                DropdownMenuItem(value: 'ml', child: Text('Mililitro (ml)')),
+                DropdownMenuItem(value: 'caja', child: Text('Caja')),
+                DropdownMenuItem(value: 'paquete', child: Text('Paquete')),
+                DropdownMenuItem(value: 'botella', child: Text('Botella')),
+              ],
+              onChanged: (value) => setState(() => _unit = value ?? _unit),
+            ),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: TextFormField(controller: _cost, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Costo', prefixText: r'$ ', border: OutlineInputBorder()), validator: (value) => ProductRepository.parseMoneyToCents(value ?? '') == null ? 'Importe inválido.' : null)),
+              const SizedBox(width: 10),
+              Expanded(child: TextFormField(controller: _price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio de venta', prefixText: r'$ ', border: OutlineInputBorder()), validator: (value) { final cents = ProductRepository.parseMoneyToCents(value ?? ''); return cents == null || cents <= 0 ? 'Debe ser mayor a cero.' : null; })),
+            ]),
+            const SizedBox(height: 10),
+            TextFormField(controller: _minimum, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Existencia mínima (para alertas futuras)', border: OutlineInputBorder()), validator: (value) { final parsed = int.tryParse(value ?? ''); return parsed == null || parsed < 0 ? 'Escribe una cantidad válida.' : null; }),
+            const SizedBox(height: 10),
+            TextFormField(controller: _description, maxLength: 500, maxLines: 2, decoration: const InputDecoration(labelText: 'Descripción (opcional)', border: OutlineInputBorder())),
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancelar')),
+      FilledButton(onPressed: _submit, child: Text(widget.product == null ? 'Guardar producto' : 'Guardar cambios')),
+    ],
   );
 }
 

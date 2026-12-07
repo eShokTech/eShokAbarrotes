@@ -89,7 +89,7 @@ class UserRepository {
     final user = await findById(id);
     final actor = await findById(actorUserId);
     if (user == null || !UserRole.fromStorage(user.role).canUseBiometrics || actor == null || actor.id != id || !UserRole.fromStorage(actor.role).canUseBiometrics) {
-      throw const UserValidationException('Solo la cuenta principal o el Administrador pueden configurar su propia biometría.');
+      throw const UserValidationException('Solo el Administrador puede configurar su propia biometría.');
     }
     await db.transaction(() async {
       await (db.update(db.appUsers)..where((row) => row.id.equals(id))).write(AppUsersCompanion(
@@ -105,8 +105,11 @@ class UserRepository {
     if (user == null) {
       throw const UserValidationException('El usuario no existe.');
     }
-    if (user.role == UserRole.owner.name && !active) {
-      throw const UserValidationException('No se puede desactivar al propietario.');
+    if (user.role == UserRole.administrator.name && !active) {
+      final administrators = await (db.select(db.appUsers)..where((row) => row.role.equals(UserRole.administrator.name) & row.isActive.equals(true))).get();
+      if (administrators.length <= 1) {
+        throw const UserValidationException('No se puede desactivar al único Administrador activo.');
+      }
     }
     await db.transaction(() async {
       await (db.update(db.appUsers)..where((row) => row.id.equals(id))).write(AppUsersCompanion(

@@ -5,22 +5,20 @@ import 'package:crypto/crypto.dart';
 const pinIterations = 120000;
 
 enum UserRole {
-  owner, administrator, cashier, inventory, viewer;
+  administrator, cashier, inventory, viewer;
   String get label => switch (this) {
-    owner => 'Propietario',
     administrator => 'Administrador',
     cashier => 'Cajero',
     inventory => 'Inventario',
     viewer => 'Consulta',
   };
-  static UserRole fromStorage(String value) => UserRole.values.firstWhere((role) => role.name == value, orElse: () => UserRole.viewer);
-  bool get canUseBiometrics => this == UserRole.owner || this == UserRole.administrator;
+  static UserRole fromStorage(String value) => value == 'owner' ? UserRole.administrator : UserRole.values.firstWhere((role) => role.name == value, orElse: () => UserRole.viewer);
+  bool get canUseBiometrics => this == UserRole.administrator;
 }
 
 enum AppPermission { manageUsers, manageSettings, sell, manageInventory, viewReports }
 
 const rolePermissions = <UserRole, Set<AppPermission>>{
-  UserRole.owner: {AppPermission.manageUsers, AppPermission.manageSettings, AppPermission.sell, AppPermission.manageInventory, AppPermission.viewReports},
   UserRole.administrator: {AppPermission.manageUsers, AppPermission.manageSettings, AppPermission.sell, AppPermission.manageInventory, AppPermission.viewReports},
   UserRole.cashier: {AppPermission.sell},
   UserRole.inventory: {AppPermission.manageInventory},

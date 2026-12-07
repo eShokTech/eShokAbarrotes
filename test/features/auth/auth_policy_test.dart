@@ -24,8 +24,8 @@ void main() {
       expect(constantTimeEquals(first, second), isFalse);
     });
     test('la cuenta principal y el Administrador pueden usar biometría', () {
-      expect(UserRole.owner.canUseBiometrics, isTrue);
       expect(UserRole.administrator.canUseBiometrics, isTrue);
+      expect(UserRole.fromStorage('owner'), UserRole.administrator);
       expect(UserRole.cashier.canUseBiometrics, isFalse);
       expect(UserRole.inventory.canUseBiometrics, isFalse);
       expect(UserRole.viewer.canUseBiometrics, isFalse);

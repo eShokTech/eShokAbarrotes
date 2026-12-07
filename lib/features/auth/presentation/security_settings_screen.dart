@@ -38,30 +38,29 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
     final session = ref.read(authSessionProvider);
     final id = session.userId;
     if (id == null || session.role != UserRole.administrator) {
-      setState(() => error = 'La biometría está disponible para la cuenta principal o el Administrador.');
+      setState(() => error = 'La biometría solo está disponible para el Administrador.');
       return;
     }
 
-    final pinController = TextEditingController();
+    var enteredPin = '';
     final confirmedPin = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(value ? 'Activar biometría' : 'Desactivar biometría'),
         content: TextField(
-          controller: pinController,
           obscureText: true,
+          onChanged: (value) => enteredPin = value,
           keyboardType: TextInputType.number,
           maxLength: 6,
           decoration: const InputDecoration(labelText: 'Confirma tu PIN'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, pinController.text), child: const Text('Confirmar')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, enteredPin), child: const Text('Confirmar')),
         ],
       ),
     );
     if (confirmedPin == null || !mounted) {
-      pinController.dispose();
       return;
     }
 
@@ -89,7 +88,6 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
         setState(() => error = exception is UserValidationException ? exception.message : 'No se pudo actualizar la configuración biométrica.');
       }
     } finally {
-      pinController.dispose();
       if (mounted) setState(() => loading = false);
     }
   }
@@ -108,9 +106,9 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
                 const Icon(Icons.fingerprint, size: 48),
                 Text('Acceso biométrico', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
-                const Text('La biometría está disponible para la cuenta principal y el Administrador. Para cambiar este ajuste se solicita el PIN una sola vez.'),
+                const Text('La biometría está disponible únicamente para el Administrador. Para cambiar este ajuste se solicita el PIN una sola vez.'),
                 if (!isAdministrator)
-                  const ListTile(leading: Icon(Icons.lock_outline), title: Text('Disponible solo para la cuenta principal o el Administrador'))
+                  const ListTile(leading: Icon(Icons.lock_outline), title: Text('Disponible solo para el Administrador'))
                 else
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,

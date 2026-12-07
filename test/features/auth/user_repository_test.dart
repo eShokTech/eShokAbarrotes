@@ -17,11 +17,11 @@ void main() {
     await database.close();
   });
 
-  test('la cuenta Propietario puede habilitar biometría como cuenta principal', () async {
+  test('el Administrador puede habilitar su propia biometría', () async {
     final owner = await repository.createUser(
-      displayName: 'Propietario principal',
+      displayName: 'Administrador principal',
       pin: '123456',
-      role: UserRole.owner,
+      role: UserRole.administrator,
     );
 
     await repository.setBiometricEnabled(owner.id, true, actorUserId: owner.id);

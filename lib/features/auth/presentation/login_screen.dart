@@ -58,7 +58,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> biometric() async {
     final user = selectedUser;
     if (user == null || !UserRole.fromStorage(user.role).canUseBiometrics || !user.isActive || !user.biometricEnabled) {
-      setState(() => error = 'La biometría solo está habilitada para la cuenta principal o el Administrador.');
+      setState(() => error = 'La biometría solo está habilitada para el Administrador.');
       return;
     }
     setState(() { busy = true; error = null; });

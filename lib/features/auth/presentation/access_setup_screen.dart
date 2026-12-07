@@ -24,18 +24,18 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
     super.dispose();
   }
 
-  Future<void> createOwner() async {
+  Future<void> createAdministrator() async {
     setState(() { saving = true; error = null; });
     try {
       final user = await ref.read(userRepositoryProvider).createUser(
         displayName: name.text,
         pin: pin.text,
-        role: UserRole.owner,
+        role: UserRole.administrator,
       );
       ref.read(authSessionProvider).signIn(user);
     } catch (exception) {
       setState(() {
-        error = exception is UserValidationException ? exception.message : 'No pudimos crear el propietario.';
+        error = exception is UserValidationException ? exception.message : 'No pudimos crear el Administrador.';
       });
     } finally {
       if (mounted) setState(() => saving = false);
@@ -53,14 +53,14 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             const Icon(Icons.admin_panel_settings_outlined, size: 52),
-            Text('Crea la cuenta del propietario', style: Theme.of(context).textTheme.headlineSmall),
+            Text('Crea la cuenta del Administrador', style: Theme.of(context).textTheme.headlineSmall),
             const Text('El nombre de usuario se genera automáticamente. El acceso se protege con un PIN de seis números.'),
             const SizedBox(height: 20),
             TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre visible')),
             TextField(controller: pin, obscureText: true, keyboardType: TextInputType.number, maxLength: 6, decoration: const InputDecoration(labelText: 'PIN de acceso (6 números)')),
             if (error != null) Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             const SizedBox(height: 16),
-            FilledButton(onPressed: saving ? null : createOwner, child: Text(saving ? 'Creando cuenta...' : 'Crear propietario')),
+            FilledButton(onPressed: saving ? null : createAdministrator, child: Text(saving ? 'Creando cuenta...' : 'Crear Administrador')),
           ],
         ),
       ),

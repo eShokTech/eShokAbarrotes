@@ -22,8 +22,8 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
   }
 
   Future<void> addUser() async {
-    final name = TextEditingController();
-    final pin = TextEditingController();
+    var displayName = '';
+    var pinValue = '';
     final formKey = GlobalKey<FormState>();
     var role = UserRole.cashier;
     final accepted = await showDialog<bool>(
@@ -37,12 +37,12 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextFormField(
-                  controller: name,
+                  onChanged: (value) => displayName = value,
                   decoration: const InputDecoration(labelText: 'Nombre visible'),
                   validator: (value) => value == null || value.trim().isEmpty ? 'Escribe el nombre del usuario' : null,
                 ),
                 TextFormField(
-                  controller: pin,
+                  onChanged: (value) => pinValue = value,
                   obscureText: true,
                   keyboardType: TextInputType.number,
                   maxLength: 6,
@@ -52,7 +52,7 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
                 DropdownButtonFormField<UserRole>(
                   initialValue: role,
                   decoration: const InputDecoration(labelText: 'Rol'),
-                  items: UserRole.values.where((item) => item != UserRole.owner).map((item) => DropdownMenuItem(value: item, child: Text(item.label))).toList(),
+                  items: UserRole.values.where((item) => item != UserRole.administrator).map((item) => DropdownMenuItem(value: item, child: Text(item.label))).toList(),
                   onChanged: (value) => setDialogState(() => role = value ?? role),
                 ),
               ],
@@ -76,8 +76,8 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
     if (accepted == true && mounted) {
       try {
         final created = await ref.read(userRepositoryProvider).createUser(
-          displayName: name.text,
-          pin: pin.text,
+          displayName: displayName,
+          pin: pinValue,
           role: role,
           actorUserId: ref.read(authSessionProvider).userId,
         );
@@ -92,8 +92,6 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
         }
       }
     }
-    name.dispose();
-    pin.dispose();
   }
 
   Future<void> toggleUserActive(AppUser user) async {
@@ -137,8 +135,8 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
               leading: CircleAvatar(child: Text(user.displayName.characters.first.toUpperCase())),
               title: Text(user.displayName),
               subtitle: Text('@${user.username} · ${role.label}'),
-              trailing: user.role == UserRole.owner.name
-                ? const Chip(label: Text('Propietario'))
+              trailing: user.role == UserRole.administrator.name
+                ? const Chip(label: Text('Administrador'))
                 : Switch(value: user.isActive, onChanged: (_) => toggleUserActive(user)),
             );
           },

@@ -33,7 +33,7 @@ Future<AppDatabase> createDatabase({bool configured = true}) async {
         username: 'propietario',
         pinSalt: _testPinSalt,
         pinHash: _testPinHash,
-        role: UserRole.owner.name,
+        role: UserRole.administrator.name,
         createdAt: now,
         updatedAt: now,
       ),
@@ -93,10 +93,10 @@ void main() {
     await tester.tap(find.text('Guardar y continuar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Crea la cuenta del propietario'), findsOneWidget);
+    expect(find.text('Crea la cuenta del Administrador'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(0), 'Propietario');
     await tester.enterText(find.byType(TextField).at(1), '123456');
-    await tester.tap(find.text('Crear propietario'));
+    await tester.tap(find.text('Crear Administrador'));
     await tester.pumpAndSettle();
 
     expect(find.text('VENTAS DE HOY'), findsOneWidget);
@@ -258,4 +258,28 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets('cancelar el alta de producto cierra el formulario sin errores', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final database = await createDatabase();
+    addTearDown(database.close);
+
+    await pumpApp(tester, database);
+    await tester.tap(navigationLabel('Inventario'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuevo producto'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nuevo producto'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nuevo producto'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }

@@ -143,7 +143,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -178,6 +178,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(products, products.costCents);
         await migrator.addColumn(products, products.unit);
         await migrator.addColumn(products, products.minimumStock);
+      }
+      if (from < 8) {
+        // Migra el antiguo rol interno owner al único rol principal visible: Administrador.
+        await customStatement("UPDATE app_users SET role = 'administrator' WHERE role = 'owner'");
       }
       if (from >= 2 && from < 4) {
         await migrator.addColumn(businessSettings, businessSettings.appManagerStatus);
