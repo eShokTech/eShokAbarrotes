@@ -98,6 +98,7 @@ class _BusinessSettingsFormState
   late bool _pricesIncludeTax = widget.pricesIncludeTax;
   late String _updateChannel = widget.updateChannel;
   bool _saving = false;
+  bool _confirmingReset = false;
   String? _error;
 
   @override
@@ -363,10 +364,51 @@ class _BusinessSettingsFormState
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: _saving ? null : _confirmReset,
+                  onPressed: _saving ? null : () => setState(() => _confirmingReset = true),
                   icon: const Icon(Icons.restart_alt_rounded),
                   label: const Text('Restablecer configuración inicial'),
                 ),
+                if (_confirmingReset) ...[
+                  const SizedBox(height: 12),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            '¿Restablecer la configuración inicial?',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Volverá a aparecer el asistente. Tus productos, ventas e historial se conservarán.',
+                          ),
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: _saving
+                                      ? null
+                                      : () => setState(() => _confirmingReset = false),
+                                  child: const Text('Cancelar'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: _saving ? null : _confirmReset,
+                                  child: const Text('Sí, restablecer'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 const Text('Este restablecimiento conserva productos, ventas, partidas, auditoría e identificadores. Solo reinicia los ajustes y vuelve a mostrar el asistente.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: Colors.black54)),
 
@@ -379,23 +421,10 @@ class _BusinessSettingsFormState
   }
 
   Future<void> _confirmReset() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('¿Restablecer la configuración?'),
-        content: const Text('Volverá a aparecer el asistente. Tus productos, ventas e historial no se eliminarán.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Restablecer')),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) {
-      return;
-    }
     setState(() { _saving = true; _error = null; });
     try {
       await ref.read(businessSettingsRepositoryProvider).resetToSetup();
+      if (mounted) setState(() => _confirmingReset = false);
       ref.invalidate(appStartupStateProvider);
       ref.invalidate(currentBusinessSettingsProvider);
       if (mounted) {
