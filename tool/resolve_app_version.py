@@ -32,10 +32,28 @@ def main():
         devs.sort(key=lambda r: int(r["tagName"][4:]), reverse=True)
         if devs:
             with tempfile.TemporaryDirectory(prefix="eshok-version-") as directory:
-                downloaded = subprocess.run(["gh", "release", "download", devs[0]["tagName"], "--pattern", "eshok-abarrotes-update.json", "--dir", directory], capture_output=True, text=True)
+                downloaded = subprocess.run(
+                    ["gh", "release", "download", devs[0]["tagName"],
+                     "--pattern", "eshok-abarrotes-update.json", "--dir", directory],
+                    capture_output=True, text=True,
+                )
                 manifest = Path(directory, "eshok-abarrotes-update.json")
-                if downloaded.returncode == 0 and manifest.exists():
+                if downloaded.returncode != 0 or not manifest.exists():
+                    detail = downloaded.stderr.strip() or "No se descargó el manifiesto."
+                    raise SystemExit(
+                        f"No se puede calcular la siguiente versión: "
+                        f"falló la lectura de {devs[0]['tagName']}: {detail}"
+                    )
+                try:
                     previous = json.loads(manifest.read_text(encoding="utf-8")).get("version")
+                except (json.JSONDecodeError, OSError) as error:
+                    raise SystemExit(
+                        f"El manifiesto de {devs[0]['tagName']} no es válido: {error}"
+                    ) from error
+                if not isinstance(previous, str):
+                    raise SystemExit(
+                        f"El manifiesto de {devs[0]['tagName']} no contiene una versión."
+                    )
     version = next_version(args.base, previous)
     Path(args.output).write_text(f"APP_BUILD_NAME={version}\n", encoding="utf-8")
     print(version)

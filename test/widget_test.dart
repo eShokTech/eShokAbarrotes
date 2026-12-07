@@ -158,7 +158,7 @@ void main() {
 
     expect(
       find.text(
-        'Catálogo de productos',
+        'Existencias',
       ),
       findsOneWidget,
     );
@@ -251,7 +251,7 @@ void main() {
 
     expect(
       find.text(
-        'Catálogo de productos',
+        'Existencias',
       ),
       findsOneWidget,
     );
@@ -273,7 +273,7 @@ void main() {
 
     expect(
       find.text(
-        'Catálogo de productos',
+        'Existencias',
       ),
       findsOneWidget,
     );
@@ -293,7 +293,7 @@ void main() {
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Nuevo producto'));
+    await tester.tap(find.text('Agregar producto'));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -308,7 +308,7 @@ void main() {
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Catálogo de productos'), findsOneWidget);
+    expect(find.text('Existencias'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -326,7 +326,7 @@ void main() {
     await pumpApp(tester, database);
     await tester.tap(navigationLabel('Inventario'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nuevo producto'));
+    await tester.tap(find.text('Agregar producto'));
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextFormField);
@@ -349,7 +349,7 @@ void main() {
     expect(saved.costCents, 1850);
     expect(saved.priceCents, 2500);
     expect(saved.minimumStock, 3);
-    expect(find.text('Catálogo de productos'), findsOneWidget);
+    expect(find.text('Existencias'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
