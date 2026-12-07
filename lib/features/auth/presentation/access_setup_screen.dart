@@ -35,6 +35,8 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
         role: UserRole.administrator,
       );
       ref.invalidate(appStartupStateProvider);
+      await ref.read(appStartupStateProvider.future);
+      if (!mounted) return;
       ref.read(authSessionProvider).signIn(user);
     } catch (exception) {
       if (mounted) {
