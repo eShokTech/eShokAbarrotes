@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'app_startup_state.dart';
 import 'package:go_router/go_router.dart';
+
+import 'app_startup_state.dart';
 
 import '../core/logging/app_logger.dart';
 import '../data/local/app_database.dart';
