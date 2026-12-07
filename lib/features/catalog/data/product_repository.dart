@@ -28,6 +28,11 @@ class ProductRepository {
   Future<Product?> findById(String id) =>
       (database.select(database.products)..where((row) => row.id.equals(id))).getSingleOrNull();
 
+  Future<Product?> findByBarcode(String barcode) =>
+      (database.select(database.products)
+            ..where((row) => row.barcode.equals(barcode.trim()) & row.isActive.equals(true)))
+          .getSingleOrNull();
+
   Future<Product> save({
     String? id,
     required String name,
