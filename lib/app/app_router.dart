@@ -62,7 +62,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           !session.can(AppPermission.manageUsers)) {
         return '/';
       }
-      if ((path == '/inventario' || path.startsWith('/inventario/producto')) &&
+      if (path == '/inventario' || path.startsWith('/inventario/')) {
           !session.can(AppPermission.manageInventory)) {
         return '/';
       }
@@ -132,31 +132,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/inventario',
                 builder: (context, state) => const CatalogScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'producto/nuevo',
-                    builder: (context, state) => ProductEditorScreen(
-                      initialBarcode: state.uri.queryParameters['barcode'],
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'producto/editar',
-                    builder: (context, state) => ProductEditorScreen(
-                      product: state.extra as Product?,
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'escaner',
-                    builder: (context, state) => const BarcodeScannerScreen(),
-                  ),
-                  GoRoute(
-                    path: 'precios',
-                    builder: (context, state) => const PriceCheckerScreen(),
-                  ),
-                ],
+              ),
+              GoRoute(
+                path: '/inventario/producto/nuevo',
+                builder: (context, state) => ProductEditorScreen(
+                  initialBarcode: state.uri.queryParameters['barcode'],
+                ),
+              ),
+              GoRoute(
+                path: '/inventario/producto/editar',
+                builder: (context, state) => ProductEditorScreen(
+                  product: state.extra as Product?,
+                ),
+              ),
+              GoRoute(
+                path: '/inventario/escaner',
+                builder: (context, state) => const BarcodeScannerScreen(),
+              ),
+              GoRoute(
+                path: '/inventario/precios',
+                builder: (context, state) => const PriceCheckerScreen(),
               ),
             ],
-          ),
+          )
         ],
       ),
     ],
