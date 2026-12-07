@@ -33,6 +33,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> login() async {
+    if (busy) return;
     final user = selectedUser;
     if (user == null) {
       setState(() => error = 'Selecciona tu usuario para continuar.');
@@ -44,18 +45,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (authenticated == null) throw const InvalidCredentialsException();
       ref.read(authSessionProvider).signIn(authenticated);
     } on UserLockedException catch (exception) {
-      final time = TimeOfDay.fromDateTime(exception.until.toLocal());
-      setState(() => error = 'Acceso bloqueado hasta ${time.format(context)}');
+      if (mounted) {
+        final time = TimeOfDay.fromDateTime(exception.until.toLocal());
+        setState(() => error = 'Acceso bloqueado hasta ${time.format(context)}');
+      }
     } on InvalidCredentialsException {
-      setState(() => error = 'PIN incorrecto.');
+      if (mounted) setState(() => error = 'PIN incorrecto.');
     } catch (_) {
-      setState(() => error = 'No pudimos validar el acceso. Inténtalo de nuevo.');
+      if (mounted) setState(() => error = 'No pudimos validar el acceso. Inténtalo de nuevo.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
   Future<void> biometric() async {
+    if (busy) return;
     final user = selectedUser;
     if (user == null || !UserRole.fromStorage(user.role).canUseBiometrics || !user.isActive || !user.biometricEnabled) {
       setState(() => error = 'La biometría solo está habilitada para el Administrador.');
@@ -71,7 +75,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ref.read(authSessionProvider).signIn(user);
       }
     } catch (_) {
-      setState(() => error = 'No fue posible validar la biometría. Usa tu PIN.');
+      if (mounted) setState(() => error = 'No fue posible validar la biometría. Usa tu PIN.');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -107,13 +111,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         title: Text(user.displayName),
                         subtitle: Text('@${user.username} · ${UserRole.fromStorage(user.role).label}'),
                         trailing: selectedUser?.id == user.id ? const Icon(Icons.check_circle) : const Icon(Icons.radio_button_unchecked),
-                        onTap: () => setState(() { selectedUser = user; pin.clear(); error = null; }),
+                        onTap: busy ? null : () => setState(() { selectedUser = user; pin.clear(); error = null; }),
                       ),
                     ),
                   if (selectedUser != null) ...[
                     const SizedBox(height: 16),
                     TextField(
                       controller: pin,
+                      enabled: !busy,
                       obscureText: true,
                       keyboardType: TextInputType.number,
                       maxLength: 6,
