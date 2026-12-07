@@ -34,10 +34,10 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
         pin: pin.text,
         role: UserRole.administrator,
       );
-      ref.invalidate(appStartupStateProvider);
-      await ref.read(appStartupStateProvider.future);
       if (!mounted) return;
+      // Autentica primero: el router consulta la BD ya confirmada y redirige a Inicio.
       ref.read(authSessionProvider).signIn(user);
+      ref.invalidate(appStartupStateProvider);
       // signIn notifica al GoRouter; el redirect abandona la pantalla de configuración
       // cuando detecta que ya existe un Administrador autenticado.
     } catch (exception) {
