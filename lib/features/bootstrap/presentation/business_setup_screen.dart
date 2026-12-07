@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/app_startup_state.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,6 +70,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
       );
 
       ref.invalidate(currentBusinessSettingsProvider);
+      ref.invalidate(appStartupStateProvider);
       if (mounted) context.go('/');
     } catch (_) {
       if (mounted) {
