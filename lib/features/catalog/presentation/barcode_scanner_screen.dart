@@ -22,7 +22,7 @@ class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
       BarcodeFormat.code128,
       BarcodeFormat.code39,
       BarcodeFormat.code93,
-      BarcodeFormat.itf,
+      BarcodeFormats.itf14,
       BarcodeFormat.codabar,
       BarcodeFormat.qrCode,
     ],
