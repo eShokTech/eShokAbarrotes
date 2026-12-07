@@ -3,9 +3,16 @@ import 'package:drift/native.dart';
 import 'package:eshok_abarrotes/app/eshok_abarrotes_app.dart';
 import 'package:eshok_abarrotes/data/local/app_database.dart';
 import 'package:eshok_abarrotes/data/local/app_database_provider.dart';
+import 'package:eshok_abarrotes/features/auth/domain/auth_policy.dart';
+import 'package:eshok_abarrotes/features/auth/providers/auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+final _testPasswordSalt = createSalt();
+final _testPinSalt = createSalt();
+final _testPasswordHash = derivePasswordHash('ClavePrueba2026', _testPasswordSalt);
+final _testPinHash = derivePasswordHash('123456', _testPinSalt);
 
 Future<AppDatabase> createDatabase({bool configured = true}) async {
   final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -21,14 +28,36 @@ Future<AppDatabase> createDatabase({bool configured = true}) async {
         updatedAt: now,
       ),
     );
+    await database.into(database.appUsers).insert(
+      AppUsersCompanion.insert(
+        id: '32345678-1234-4234-8234-123456789012',
+        displayName: 'Propietario de prueba',
+        username: 'propietario',
+        passwordSalt: _testPasswordSalt,
+        passwordHash: _testPasswordHash,
+        pinSalt: _testPinSalt,
+        pinHash: _testPinHash,
+        role: UserRole.owner.name,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
   }
   return database;
 }
 
 Future<void> pumpApp(WidgetTester tester, AppDatabase database) async {
+  final users = await database.select(database.appUsers).get();
+  final session = AuthSession();
+  if (users.isNotEmpty) {
+    session.signIn(users.first);
+  }
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [appDatabaseProvider.overrideWithValue(database)],
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        authSessionProvider.overrideWith((ref) => session),
+      ],
       child: const EShokAbarrotesApp(),
     ),
   );
@@ -66,6 +95,14 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('Guardar y continuar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Crea la cuenta del propietario'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).at(0), 'Propietario');
+    await tester.enterText(find.byType(TextField).at(1), 'dueno');
+    await tester.enterText(find.byType(TextField).at(2), 'ClaveSegura2026');
+    await tester.enterText(find.byType(TextField).at(3), '123456');
+    await tester.tap(find.text('Crear propietario'));
     await tester.pumpAndSettle();
 
     expect(find.text('VENTAS DE HOY'), findsOneWidget);
