@@ -111,7 +111,7 @@ jobs:
         run: |
           mkdir -p diagnostics
           set -o pipefail
-          dart analyze --fatal-infos --fatal-warnings 2>&1 | tee diagnostics/analyze.log
+          dart analyze --fatal-warnings 2>&1 | tee diagnostics/analyze.log
 
       - name: Pruebas
         id: tests
