@@ -14,7 +14,6 @@ import '../features/bootstrap/presentation/business_settings_screen.dart';
 import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
-import '../features/inventory/inventory_screen.dart';
 import '../features/catalog/presentation/catalog_screen.dart';
 import '../features/updates/presentation/update_center_screen.dart';
 import '../shared/navigation/main_shell.dart';

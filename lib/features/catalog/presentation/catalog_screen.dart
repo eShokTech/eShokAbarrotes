@@ -146,15 +146,19 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   Future<void> _toggleActive(Product product) async {
     try {
       await ref.read(productRepositoryProvider).setActive(product.id, !product.isActive);
-      if (mounted) setState(_reload);
+      if (mounted) {
+        setState(_reload);
+      }
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cambiar el estado del producto.')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cambiar el estado del producto.')));
+      }
     }
   }
 
 
   String _currency(int cents) => NumberFormat.currency(locale: 'es_MX', symbol: r'$').format(cents / 100);
-  String _moneyInput(int cents) => (cents ~/ 100).toString() + '.' + (cents % 100).toString().padLeft(2, '0');
+  String _moneyInput(int cents) => '\${cents ~/ 100}.\${(cents % 100).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -182,10 +186,16 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           child: FutureBuilder<List<Product>>(
             future: _productsFuture,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-              if (snapshot.hasError) return const Center(child: Text('No pudimos cargar el catálogo.'));
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return const Center(child: Text('No pudimos cargar el catálogo.'));
+              }
               final products = snapshot.data ?? [];
-              if (products.isEmpty) return _EmptyCatalog(hasSearch: _search.text.trim().isNotEmpty, onCreate: () => _showEditor());
+              if (products.isEmpty) {
+                return _EmptyCatalog(hasSearch: _search.text.trim().isNotEmpty, onCreate: () => _showEditor());
+              }
               return ListView.separated(
                 padding: const EdgeInsets.only(bottom: 100),
                 itemCount: products.length,
@@ -194,8 +204,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   final product = products[index];
                   final details = <String>[
                     product.category,
-                    if (product.barcode != null) 'Código: ' + product.barcode!,
-                    if (product.sku != null) 'SKU: ' + product.sku!,
+                    if (product.barcode != null) 'Código: \${product.barcode}',
+                    if (product.sku != null) 'SKU: \${product.sku}',
                     if (!product.isActive) 'Archivado',
                   ].join(' · ');
                   return Card(child: ListTile(
@@ -205,7 +215,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text(_currency(product.priceCents), style: const TextStyle(fontWeight: FontWeight.w800)),
-                        Text('Costo ' + _currency(product.costCents), style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                        Text('Costo \${_currency(product.costCents)}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
                       ]),
                       PopupMenuButton<String>(
                         tooltip: 'Acciones del producto',
