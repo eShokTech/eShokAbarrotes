@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:eshok_abarrotes/app/eshok_abarrotes_app.dart';
 import 'package:eshok_abarrotes/data/local/app_database.dart';

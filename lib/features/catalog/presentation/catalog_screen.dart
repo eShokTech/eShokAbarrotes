@@ -85,7 +85,6 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
 
 
   String _currency(int cents) => NumberFormat.currency(locale: 'es_MX', symbol: r'$').format(cents / 100);
-  String _moneyInput(int cents) => '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) => Scaffold(
