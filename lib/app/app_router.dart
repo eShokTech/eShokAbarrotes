@@ -3,7 +3,6 @@ import 'app_startup_state.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
-import '../data/local/app_database_provider.dart';
 import '../data/local/app_database.dart';
 import '../features/auth/domain/auth_policy.dart';
 import '../features/auth/presentation/access_setup_screen.dart';
@@ -27,7 +26,6 @@ import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  ref.watch(appDatabaseProvider);
   final session = ref.watch(authSessionProvider);
 
   final router = GoRouter(
