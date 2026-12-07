@@ -39,22 +39,22 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
   }
 
   Future<void> _scanBarcode() async {
-    if (_scanning || _saving) return;
+    if (_scanning || _saving) { return; }
     setState(() { _scanning = true; _error = null; });
     try {
       final barcode = await context.push<String>('/inventario/escaner');
-      if (!mounted || barcode == null || barcode.isEmpty) return;
+      if (!mounted || barcode == null || barcode.isEmpty) { return; }
       _barcode
         ..text = barcode
         ..selection = TextSelection.collapsed(offset: barcode.length);
       FocusScope.of(context).unfocus();
     } finally {
-      if (mounted) setState(() => _scanning = false);
+      if (mounted) { setState(() => _scanning = false); }
     }
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) { return; }
     setState(() { _saving = true; _error = null; });
     try {
       await ref.read(productRepositoryProvider).save(
@@ -64,13 +64,13 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
         priceCents: ProductRepository.parseMoneyToCents(_price.text)!,
         unit: _unit, minimumStock: int.parse(_minimum.text),
       );
-      if (mounted) context.pop(true);
+      if (mounted) { context.pop(true); }
     } catch (exception) {
-      if (mounted) setState(() => _error = exception is ProductValidationException
+      if (mounted) { setState(() => _error = exception is ProductValidationException
           ? exception.message
-          : 'No se pudo guardar el producto. Revisa los datos e inténtalo de nuevo.');
+          : 'No se pudo guardar el producto. Revisa los datos e inténtalo de nuevo.'); }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) { setState(() => _saving = false); }
     }
   }
 

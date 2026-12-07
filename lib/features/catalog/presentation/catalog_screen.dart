@@ -28,8 +28,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     }
   }
   Future<void> _toggleActive(Product product) async {
-    try { await ref.read(productRepositoryProvider).setActive(product.id, !product.isActive); if (mounted) setState(_reload); }
-    catch (_) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cambiar el estado del producto.'))); }
+    try { await ref.read(productRepositoryProvider).setActive(product.id, !product.isActive); if (mounted) { setState(_reload); } }
+    catch (_) { if (mounted) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo cambiar el estado del producto.'))); } }
   }
   String _currency(int cents) => NumberFormat.currency(locale: 'es_MX', symbol: r'$').format(cents / 100);
   @override
@@ -56,7 +56,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
         if (snapshot.hasError) return const Center(child: Text('No pudimos cargar el catálogo.'));
         final products = snapshot.data ?? [];
-        if (products.isEmpty) return _EmptyCatalog(hasSearch: _search.text.trim().isNotEmpty, onCreate: () => _showEditor());
+        if (products.isEmpty) { return _EmptyCatalog(hasSearch: _search.text.trim().isNotEmpty, onCreate: () => _showEditor()); }
         return ListView.separated(padding: const EdgeInsets.only(bottom: 100), itemCount: products.length,
           separatorBuilder: (_, __) => const SizedBox(height: 6), itemBuilder: (context, index) {
             final product = products[index];
@@ -71,8 +71,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   Text('Costo ${_currency(product.costCents)}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
                 ]),
                 PopupMenuButton<String>(tooltip: 'Acciones del producto', onSelected: (a) {
-                  if (a == 'edit') _showEditor(product: product);
-                  if (a == 'toggle') _toggleActive(product);
+                  if (a == 'edit') { _showEditor(product: product); }
+                  if (a == 'toggle') { _toggleActive(product); }
                 }, itemBuilder: (_) => [
                   const PopupMenuItem(value: 'edit', child: Text('Editar producto')),
                   PopupMenuItem(value: 'toggle', child: Text(product.isActive ? 'Archivar producto' : 'Reactivar producto')),

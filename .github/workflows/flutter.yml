@@ -247,6 +247,8 @@ jobs:
           ANALYZE_OUTCOME: ${{ steps.analyze.outcome }}
           TESTS_OUTCOME: ${{ steps.tests.outcome }}
           APK_OUTCOME: ${{ steps.apk.outcome }}
+          VERSION_OUTCOME: ${{ steps.app_version.outcome }}
+          SIGNING_OUTCOME: ${{ steps.dependencies.outcome }}
         run: |
           mkdir -p diagnostics
           {
@@ -264,7 +266,7 @@ jobs:
             echo "Python version:"
             python3 --version 2>&1 || true
             echo "Step outcomes:"
-            env | grep -E '^(ANDROID_PLATFORM|PREPARE_ANDROID|DEPENDENCIES|DRIFT|FORMAT|ANALYZE|TESTS|APK)_OUTCOME=' | sort
+            env | grep -E '^[A-Z_]+_OUTCOME=' | sort
             echo "Flutter doctor:"
             flutter doctor -v 2>&1 || true
           } > diagnostics/environment.txt
@@ -275,7 +277,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: eshok-abarrotes-diagnostics-${{ github.run_number }}
-          path: diagnostics/
+          path: |
+            diagnostics/
           if-no-files-found: warn
           retention-days: 14
 
