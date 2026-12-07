@@ -9,10 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-final _testPasswordSalt = createSalt();
 final _testPinSalt = createSalt();
-final _testPasswordHash = derivePasswordHash('ClavePrueba2026', _testPasswordSalt);
-final _testPinHash = derivePasswordHash('123456', _testPinSalt);
+final _testPinHash = derivePinHash('123456', _testPinSalt);
 
 Future<AppDatabase> createDatabase({bool configured = true}) async {
   final database = AppDatabase.forTesting(NativeDatabase.memory());
@@ -33,8 +31,6 @@ Future<AppDatabase> createDatabase({bool configured = true}) async {
         id: '32345678-1234-4234-8234-123456789012',
         displayName: 'Propietario de prueba',
         username: 'propietario',
-        passwordSalt: _testPasswordSalt,
-        passwordHash: _testPasswordHash,
         pinSalt: _testPinSalt,
         pinHash: _testPinHash,
         role: UserRole.owner.name,
@@ -99,9 +95,7 @@ void main() {
 
     expect(find.text('Crea la cuenta del propietario'), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(0), 'Propietario');
-    await tester.enterText(find.byType(TextField).at(1), 'dueno');
-    await tester.enterText(find.byType(TextField).at(2), 'ClaveSegura2026');
-    await tester.enterText(find.byType(TextField).at(3), '123456');
+    await tester.enterText(find.byType(TextField).at(1), '123456');
     await tester.tap(find.text('Crear propietario'));
     await tester.pumpAndSettle();
 

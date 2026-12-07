@@ -92,8 +92,6 @@ class AppUsers extends Table {
   TextColumn get id => text()();
   TextColumn get displayName => text()();
   TextColumn get username => text()();
-  TextColumn get passwordSalt => text()();
-  TextColumn get passwordHash => text()();
   TextColumn get pinSalt => text()();
   TextColumn get pinHash => text()();
   TextColumn get role => text()();
@@ -140,7 +138,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -162,6 +160,12 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         await migrator.createTable(appUsers);
         await migrator.createTable(userAuditLogs);
+      }
+      if (from >= 5 && from < 6) {
+        await customStatement("CREATE TABLE app_users_v6 (id TEXT NOT NULL PRIMARY KEY, display_name TEXT NOT NULL, username TEXT NOT NULL UNIQUE, pin_salt TEXT NOT NULL, pin_hash TEXT NOT NULL, role TEXT NOT NULL, is_active INTEGER NOT NULL DEFAULT 1, biometric_enabled INTEGER NOT NULL DEFAULT 0, failed_attempts INTEGER NOT NULL DEFAULT 0, locked_until INTEGER, last_login_at INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)");
+        await customStatement("INSERT INTO app_users_v6 (id, display_name, username, pin_salt, pin_hash, role, is_active, biometric_enabled, failed_attempts, locked_until, last_login_at, created_at, updated_at) SELECT id, display_name, username, pin_salt, pin_hash, role, is_active, biometric_enabled, failed_attempts, locked_until, last_login_at, created_at, updated_at FROM app_users");
+        await customStatement('DROP TABLE app_users');
+        await customStatement('ALTER TABLE app_users_v6 RENAME TO app_users');
       }
       if (from >= 2 && from < 4) {
         await migrator.addColumn(businessSettings, businessSettings.appManagerStatus);

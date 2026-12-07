@@ -173,6 +173,9 @@ class _BusinessSettingsFormState
             child: ListView(
               padding: const EdgeInsets.all(20),
               children: [
+                Card(child: ListTile(leading: const Icon(Icons.security_outlined), title: const Text('Seguridad y acceso'), subtitle: const Text('Configurar biometría del Administrador'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/seguridad'))),
+                Card(child: ListTile(leading: const Icon(Icons.hub_outlined), title: const Text('eShok App Manager'), subtitle: const Text('Identidad de instalación e integración'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/app-manager'))),
+                const SizedBox(height: 16),
                 const Text(
                   'Datos del negocio',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),

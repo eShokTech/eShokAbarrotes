@@ -7,6 +7,8 @@ import '../features/auth/domain/auth_policy.dart';
 import '../features/auth/presentation/access_setup_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/user_management_screen.dart';
+import '../features/auth/presentation/security_settings_screen.dart';
+import '../features/app_manager/presentation/app_manager_contract_screen.dart';
 import '../features/auth/providers/auth_providers.dart';
 import '../features/bootstrap/presentation/business_settings_screen.dart';
 import '../features/bootstrap/presentation/business_setup_screen.dart';
@@ -65,6 +67,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/iniciar-sesion',
         builder: (context, state) => const LoginScreen(),
       ),
+      GoRoute(path: '/seguridad', builder: (context, state) => const SecuritySettingsScreen()),
+      GoRoute(path: '/app-manager', builder: (context, state) => const AppManagerContractScreen()),
       GoRoute(
         path: '/usuarios',
         builder: (context, state) => const UserManagementScreen(),

@@ -32,7 +32,7 @@
 - **Fase 2:** configuración y bootstrap del negocio. **Completada.**
 - **Fase 3:** centro de actualizaciones Android desde GitHub Releases. Se adelanta para poder instalar y probar cada entrega desde la propia app.
 - **Fase 4:** usuarios, roles, PIN, contraseña y biometría local.
-- **Fase 5:** contratos desacoplados para eShok App Manager.
+- **Fase 5:** contratos desacoplados para eShok App Manager. En desarrollo.
 - **Fase 6:** catálogo.
 - **Fase 7:** inventario.
 - **Fase 8:** compras y proveedores.
@@ -118,3 +118,5 @@ El objetivo es que el usuario pueda consultar, descargar y solicitar la instalac
 - La fase requiere pruebas en dispositivo físico antes de considerarse cerrada.
 
 - 2026-12-07: iniciado desarrollo de Fase 4 de identidad local; el actualizador Android de Fase 3 produjo APK de desarrollo #38.
+
+- 2026-12-07: CI #42 aprobó análisis, pruebas y APK de desarrollo. Inicia Fase 5 con protocolo versionado de App Manager y ajustes acordados de acceso: PIN/biometría, selector de usuarios y biometría exclusiva de Administrador.

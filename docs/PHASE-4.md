@@ -12,7 +12,7 @@ Proteger el acceso a la tienda con cuentas locales y permisos, sin depender de I
 - [x] Catálogo de permisos por rol.
 - [x] Alta y desactivación de usuarios.
 - [x] Auditoría local de altas y cambios de estado.
-- [x] Autenticación biométrica del sistema operativo, sin almacenar huellas ni imágenes.
+- [x] Autenticación biométrica del sistema operativo solo para Administrador, sin almacenar huellas ni imágenes.
 - [x] Sesión en memoria; se exige iniciar sesión al abrir de nuevo la aplicación.
 - [x] Migración SQLite v4 a v5, conserva las tablas anteriores.
 - [ ] Validación física Android de PIN, contraseña, biometría y migración.
@@ -29,7 +29,7 @@ Proteger el acceso a la tienda con cuentas locales y permisos, sin depender de I
 | Consulta | Reportes |
 
 ## Seguridad
-Las credenciales no se almacenan en texto plano. Contraseña de al menos diez caracteres y PIN de seis dígitos. Cinco intentos incorrectos activan un bloqueo de cinco minutos. La biometría solicita validación al sistema operativo. La sesión no se persiste en SQLite. La biometría se activa únicamente para la cuenta autenticada en el dispositivo.
+Las credenciales no se almacenan en texto plano. Contraseña de al menos diez caracteres y PIN de seis dígitos. Cinco intentos incorrectos activan un bloqueo de cinco minutos. La biometría solicita validación al sistema operativo. La sesión no se persiste en SQLite. La biometría se activa desde Configuración > Seguridad y acceso, tras confirmar el PIN del Administrador.
 
 ## Criterio de cierre
 CI verde, migración comprobada en instalación existente, prueba de inicio de sesión y biometría en dispositivo físico, y permisos aplicados a las funciones operativas disponibles.
