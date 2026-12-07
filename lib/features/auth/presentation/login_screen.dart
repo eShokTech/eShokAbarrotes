@@ -23,7 +23,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    usersFuture = ref.read(userRepositoryProvider).listUsers();
+    usersFuture = ref.read(userRepositoryProvider).listActiveUsers();
   }
 
   @override
@@ -93,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
-              final users = snapshot.data!.where((user) => user.isActive).toList();
+              final users = snapshot.data!;
               return ListView(
                 shrinkWrap: true,
                 padding: const EdgeInsets.all(24),
