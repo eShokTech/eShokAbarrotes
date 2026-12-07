@@ -131,7 +131,7 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
               TextFormField(
                 controller: _barcode,
                 maxLength: 64,
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.text,
                 decoration: const InputDecoration(
                   labelText: 'Código de barras',
                   border: OutlineInputBorder(),
