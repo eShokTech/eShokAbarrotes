@@ -285,7 +285,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Catálogo de productos'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
