@@ -86,7 +86,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: FutureBuilder<List<AppUser>>(
             future: usersFuture,
             builder: (context, snapshot) {
-              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
               final users = snapshot.data!.where((user) => user.isActive).toList();
               return ListView(
                 shrinkWrap: true,
