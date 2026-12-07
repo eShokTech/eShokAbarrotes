@@ -161,7 +161,7 @@ class BusinessSettingsRepository {
         'localeCode': 'es_MX',
         'quantityDecimalPlaces': '0',
         'defaultUnit': 'pza',
-        'updateChannel': 'development',
+        'updateChannel': 'stable',
       };
       final previous = <String, String>{
         'businessName': current.businessName,
@@ -206,7 +206,7 @@ class BusinessSettingsRepository {
           taxRateBasisPoints: const Value(0),
           pricesIncludeTax: const Value(true),
           quantityDecimalPlaces: const Value(0),
-          updateChannel: const Value('development'),
+          updateChannel: const Value('stable'),
           onboardingCompleted: const Value(false),
           updatedAt: Value(now),
         ),
