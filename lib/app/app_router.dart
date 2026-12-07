@@ -34,6 +34,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     refreshListenable: session,
     initialLocation: '/',
+    debugLogDiagnostics: true,
     redirect: (context, state) async {
       final startup = await ref.read(appStartupStateProvider.future);
       // uri.path siempre representa la ruta solicitada completa, incluidos subniveles.
@@ -62,7 +63,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           !session.can(AppPermission.manageUsers)) {
         return '/';
       }
-      if (path == '/inventario' || path.startsWith('/inventario/')) {
+      if ((path == '/inventario' || path.startsWith('/inventario/')) &&
           !session.can(AppPermission.manageInventory)) {
         return '/';
       }
@@ -154,7 +155,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const PriceCheckerScreen(),
               ),
             ],
-          )
+          ),
         ],
       ),
     ],
