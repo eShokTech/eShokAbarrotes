@@ -9,6 +9,7 @@ import '../features/auth/domain/auth_policy.dart';
 import '../features/auth/presentation/access_setup_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/user_management_screen.dart';
+import '../features/auth/presentation/user_editor_screen.dart';
 import '../features/auth/presentation/security_settings_screen.dart';
 import '../features/app_manager/presentation/app_manager_contract_screen.dart';
 import '../features/auth/providers/auth_providers.dart';
@@ -54,7 +55,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return '/';
       }
 
-      if (path == '/usuarios' &&
+      if (path.startsWith('/usuarios') &&
           !session.can(AppPermission.manageUsers)) {
         return '/';
       }
@@ -83,6 +84,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/usuarios',
         builder: (context, state) => const UserManagementScreen(),
+        routes: [
+          GoRoute(
+            path: 'nuevo',
+            builder: (context, state) => const UserEditorScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/configuracion-inicial',
