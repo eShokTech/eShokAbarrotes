@@ -60,6 +60,8 @@ class UpdateService {
       throw const UpdateException('GitHub devolvió una respuesta inesperada.');
     }
 
+    AppUpdateManifest? newestUpdate;
+
     for (final item in decoded) {
       if (item is! Map<String, dynamic> || item['draft'] == true) {
         continue;
@@ -117,10 +119,17 @@ class UpdateService {
         expectedApplicationId: applicationId,
         expectedChannel: channel,
       );
-      return manifest.isNewerThan(installedVersionCode) ? manifest : null;
+      if (manifest.isNewerThan(installedVersionCode) &&
+          (newestUpdate == null ||
+              manifest.versionCode > newestUpdate.versionCode)) {
+        newestUpdate = manifest;
+      }
     }
 
-    return null;
+    // GitHub Releases no garantiza que el primer release coincidente sea
+    // el de mayor versionCode. Examina todos los releases del canal antes
+    // de decidir que la instalación está actualizada.
+    return newestUpdate;
   }
 
   Future<File> downloadAndVerify(
