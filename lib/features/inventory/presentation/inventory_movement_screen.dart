@@ -47,8 +47,10 @@ class _InventoryMovementScreenState extends ConsumerState<InventoryMovementScree
       setState(() => _error = 'Selecciona un producto.');
       return;
     }
-    if (quantity == null || quantity <= 0) {
-      setState(() => _error = 'Escribe una cantidad entera mayor a cero.');
+    if (quantity == null || (quantity < 0) || (quantity == 0 && _type != StockMovementType.adjustment)) {
+      setState(() => _error = _type == StockMovementType.adjustment
+          ? 'Escribe una existencia real de cero o más.'
+          : 'Escribe una cantidad entera mayor a cero.');
       return;
     }
     setState(() {

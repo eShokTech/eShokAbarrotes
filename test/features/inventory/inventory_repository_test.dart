@@ -147,4 +147,24 @@ void main() {
     expect(summary.lowStock, 1);
     expect(summary.outOfStock, 0);
   });
+  test('permite ajustar a cero cuando el conteo físico no encuentra unidades', () async {
+    await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.entry,
+      quantity: 7,
+      reason: 'Carga inicial',
+    );
+    final movement = await repository.registerMovement(
+      productId: 'product-1',
+      type: StockMovementType.adjustment,
+      quantity: 0,
+      reason: 'Conteo físico: anaquel vacío',
+    );
+    expect(movement.previousQuantity, 7);
+    expect(movement.newQuantity, 0);
+    final product = await (database.select(database.products)
+      ..where((row) => row.id.equals('product-1'))).getSingle();
+    expect(product.stockQuantity, 0);
+  });
+
 }

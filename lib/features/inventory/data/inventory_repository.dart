@@ -52,8 +52,8 @@ class InventoryRepository {
     String? actorUserId,
   }) async {
     final cleanReason = reason.trim();
-    if (quantity <= 0) {
-      throw const InventoryValidationException('La cantidad debe ser mayor a cero.');
+    if (type == StockMovementType.adjustment ? quantity < 0 : quantity <= 0) {
+      throw const InventoryValidationException('La cantidad debe ser válida y mayor a cero, excepto en ajustes que pueden quedar en cero.');
     }
     if (cleanReason.isEmpty || cleanReason.length > 240) {
       throw const InventoryValidationException('Escribe un motivo de hasta 240 caracteres.');
