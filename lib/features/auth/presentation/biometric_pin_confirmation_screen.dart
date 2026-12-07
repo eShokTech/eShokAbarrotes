@@ -21,7 +21,7 @@ class _BiometricPinConfirmationScreenState
   }
 
   void _confirm() {
-    if (!RegExp(r'^\d{6}).hasMatch(_pin.text)) {
+    if (!RegExp(r'^\d{6}$').hasMatch(_pin.text)) {
       setState(() => _error = 'Escribe tu PIN de seis números.');
       return;
     }
