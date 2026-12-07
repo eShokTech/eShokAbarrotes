@@ -184,8 +184,9 @@ jobs:
               --version-code "$GITHUB_RUN_NUMBER" \
               --channel development \
               --output build/legacy-development-update.json
+            cp build/legacy-development-update.json build/eshok-abarrotes-update.json
             gh release upload "$LEGACY_TAG" \
-              build/legacy-development-update.json#eshok-abarrotes-update.json \
+              build/eshok-abarrotes-update.json \
               --clobber
           else
             echo "No existe el release histórico $LEGACY_TAG; se omite el puente."
@@ -197,22 +198,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="legacy-channel-bridge"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "El puente de migración ya existe; no se reemplaza."
-            exit 0
-          fi
           python3 tool/create_update_manifest.py \
             --apk build/eshok-abarrotes.apk \
             --tag "$TAG" \
             --version "$APP_BUILD_NAME" \
             --version-code "$GITHUB_RUN_NUMBER" \
             --channel stable \
-            --output build/legacy-channel-update.json
-          gh release create "$TAG" \
-            build/eshok-abarrotes.apk \
-            build/legacy-channel-update.json#eshok-abarrotes-update.json \
-            --title "Compatibilidad de actualización para instalaciones anteriores" \
-            --notes "Publicación puente de una sola vez. Migra instalaciones antiguas al canal Desarrollo y conserva sus datos locales."
+            --output build/eshok-abarrotes-update.json
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              build/eshok-abarrotes-update.json \
+              --clobber
+            gh release upload "$TAG" \
+              build/eshok-abarrotes.apk \
+              --clobber
+          else
+            gh release create "$TAG" \
+              build/eshok-abarrotes.apk \
+              build/eshok-abarrotes-update.json \
+              --title "Compatibilidad de actualización para instalaciones anteriores" \
+              --notes "Publicación puente de una sola vez. Migra instalaciones antiguas al canal Desarrollo y conserva sus datos locales."
+          fi
 
 
       - name: Generar diagnóstico incluso si falla una etapa
