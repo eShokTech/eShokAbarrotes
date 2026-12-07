@@ -43,7 +43,7 @@ Future<AppDatabase> createDatabase({bool configured = true}) async {
   return database;
 }
 
-Future<void> pumpApp(WidgetTester tester, AppDatabase database) async {
+Future<AuthSession> pumpApp(WidgetTester tester, AppDatabase database) async {
   final users = await database.select(database.appUsers).get();
   final session = AuthSession();
   if (users.isNotEmpty) {
@@ -59,6 +59,7 @@ Future<void> pumpApp(WidgetTester tester, AppDatabase database) async {
     ),
   );
   await tester.pumpAndSettle();
+  return session;
 }
 
 void main() {
@@ -80,7 +81,7 @@ void main() {
     final database = await createDatabase(configured: false);
     addTearDown(database.close);
 
-    await pumpApp(tester, database);
+    final session = await pumpApp(tester, database);
 
     expect(find.text('¡Vamos a preparar tu negocio!'), findsOneWidget);
     expect(find.text('Configura tu tienda'), findsOneWidget);
@@ -100,7 +101,11 @@ void main() {
     await tester.tap(find.text('Crear Administrador'));
     await tester.pumpAndSettle();
 
-    expect(find.text('VENTAS DE HOY'), findsOneWidget);
+    final createdUsers = await database.select(database.appUsers).get();
+    expect(createdUsers, hasLength(1));
+    expect(session.isAuthenticated, isTrue);
+    expect(find.text('VENTAS DE HOY'), findsOneWidget,
+        reason: 'La sesión autenticada debe abrir Inicio después del alta.');
     final settings = await database.select(database.businessSettings).getSingle();
     expect(settings.businessName, 'Mi Tiendita');
     expect(settings.onboardingCompleted, isTrue);
