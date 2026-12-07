@@ -23,6 +23,12 @@ void main() {
       expect(constantTimeEquals(first, derivePinHash('123456', firstSalt)), isTrue);
       expect(constantTimeEquals(first, second), isFalse);
     });
+    test('el hash asíncrono conserva compatibilidad con el hash existente', () async {
+      final salt = createSalt();
+      final synchronous = derivePinHash('123456', salt);
+      final asynchronous = await derivePinHashAsync('123456', salt);
+      expect(asynchronous, synchronous);
+    });
     test('la cuenta principal y el Administrador pueden usar biometría', () {
       expect(UserRole.administrator.canUseBiometrics, isTrue);
       expect(UserRole.fromStorage('owner'), UserRole.administrator);
