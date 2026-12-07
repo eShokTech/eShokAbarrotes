@@ -33,7 +33,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> login() async {
-    if (busy) return;
+    if (busy) {
+      return;
+    }
     final user = selectedUser;
     if (user == null) {
       setState(() => error = 'Selecciona tu usuario para continuar.');
@@ -59,7 +61,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> biometric() async {
-    if (busy) return;
+    if (busy) {
+      return;
+    }
     final user = selectedUser;
     if (user == null || !UserRole.fromStorage(user.role).canUseBiometrics || !user.isActive || !user.biometricEnabled) {
       setState(() => error = 'La biometría solo está habilitada para el Administrador.');
