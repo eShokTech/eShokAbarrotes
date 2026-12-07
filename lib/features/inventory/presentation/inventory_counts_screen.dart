@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/local/app_database.dart';
 import '../../../shared/widgets/app_content.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../providers/inventory_providers.dart';
@@ -13,7 +14,7 @@ class InventoryCountsScreen extends ConsumerStatefulWidget {
 }
 
 class _InventoryCountsScreenState extends ConsumerState<InventoryCountsScreen> {
-  late Future _counts;
+  late Future<List<StockCount>> _counts;
   bool _creating = false;
 
   @override

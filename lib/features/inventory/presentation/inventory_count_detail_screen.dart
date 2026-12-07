@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/local/app_database.dart';
 import '../../../shared/widgets/app_content.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../providers/inventory_providers.dart';
@@ -14,7 +15,7 @@ class InventoryCountDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _InventoryCountDetailScreenState extends ConsumerState<InventoryCountDetailScreen> {
-  late Future _lines;
+  late Future<List<({StockCountLine line, Product product})>> _lines;
   final Map<String, TextEditingController> _controllers = {};
   bool _saving = false;
   String? _error;
@@ -36,7 +37,7 @@ class _InventoryCountDetailScreenState extends ConsumerState<InventoryCountDetai
     super.dispose();
   }
 
-  Future<void> _complete(List lines) async {
+  Future<void> _complete(List<({StockCountLine line, Product product})> lines) async {
     final quantities = <String, int>{};
     for (final item in lines) {
       final value = int.tryParse(_controllers[item.line.productId]!.text.trim());
