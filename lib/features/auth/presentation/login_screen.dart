@@ -91,7 +91,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         setState(() => error = 'No fue posible validar la biometría. Usa tu PIN.');
       }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
