@@ -203,7 +203,10 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(businessSettings, businessSettings.appManagerInstanceId);
         await migrator.addColumn(businessSettings, businessSettings.appManagerLinkedAt);
       }
-      if (from < 10) {\n        await migrator.createTable(stockMovements);\n      }\n      if (from < 9) {
+      if (from < 10) {
+        await migrator.createTable(stockMovements);
+      }
+      if (from < 9) {
         // Stable todavía no publica versiones. Las instalaciones antiguas
         // conservaban ese valor predeterminado aunque el canal de desarrollo
         // ya era el único canal distribuido.

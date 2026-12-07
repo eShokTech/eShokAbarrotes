@@ -17,6 +17,8 @@ import '../features/bootstrap/presentation/business_settings_screen.dart';
 import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/inventory/presentation/inventory_screen.dart';
+import '../features/inventory/presentation/inventory_movement_screen.dart';
 import '../features/catalog/presentation/product_editor_screen.dart';
 import '../features/catalog/presentation/barcode_scanner_screen.dart';
 import '../features/catalog/presentation/price_checker_screen.dart';
@@ -160,6 +162,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/inventario',
                 builder: (context, state) => const InventoryScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'movimiento/nuevo',
+                    builder: (context, state) => InventoryMovementScreen(
+                      product: state.extra as Product?,
+                    ),
+                  ),
                   GoRoute(
                     path: 'producto/nuevo',
                     builder: (context, state) => ProductEditorScreen(

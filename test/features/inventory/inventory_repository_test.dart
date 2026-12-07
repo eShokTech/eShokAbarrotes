@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:eshok_abarrotes/data/local/app_database.dart';
 import 'package:eshok_abarrotes/features/inventory/data/inventory_repository.dart';
