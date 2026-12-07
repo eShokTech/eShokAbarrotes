@@ -281,6 +281,18 @@ class _BusinessSettingsFormState
                   },
                   onChanged: (value) => setState(() => _updateChannel = value),
                 ),
+                const SizedBox(height: 12),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.system_update_alt),
+                    title: const Text('Actualizaciones'),
+                    subtitle: const Text(
+                      'Buscar, descargar e instalar nuevas versiones de eShokAbarrotes.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/actualizaciones'),
+                  ),
+                ),
                 const SizedBox(height: 22),
                 const Text(
                   'Impuestos',

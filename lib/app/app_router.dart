@@ -8,6 +8,7 @@ import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/inventory/inventory_screen.dart';
+import '../features/updates/presentation/update_center_screen.dart';
 import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
 
@@ -33,6 +34,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/configuracion',
         builder: (context, state) => const BusinessSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/actualizaciones',
+        builder: (context, state) => const UpdateCenterScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
