@@ -4,9 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/auth/providers/auth_providers.dart';
 
 class MainShell extends ConsumerWidget {
-  const MainShell({required this.navigationShell, super.key});
+  const MainShell({required this.navigationShell, required this.location, super.key});
 
   final StatefulNavigationShell navigationShell;
+  final String location;
 
   static const _titles = ['Inicio', 'Caja', 'Inventario'];
 
@@ -56,7 +57,6 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = navigationShell.currentIndex;
-    final location = GoRouterState.of(context).uri.path;
     final isSubpage = location != '/' && location != '/caja' && location != '/inventario';
     final pageTitle = switch (location) {
       '/inventario/producto/nuevo' => 'Nuevo producto',
