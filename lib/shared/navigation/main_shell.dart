@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/providers/auth_providers.dart';
+import '../../features/updates/providers/update_service_provider.dart';
 
 class MainShell extends ConsumerWidget {
   const MainShell({required this.navigationShell, required this.location, super.key});
@@ -58,6 +59,8 @@ class MainShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = navigationShell.currentIndex;
+    final updateState = ref.watch(availableAppUpdateProvider);
+    final updateAvailable = updateState.hasValue && updateState.value != null;
     final isSubpage = location != '/' && location != '/caja' && location != '/inventario';
     final pageTitle = switch (location) {
       '/inventario/producto/nuevo' => 'Nuevo producto',
@@ -106,9 +109,14 @@ class MainShell extends ConsumerWidget {
                 icon: const Icon(Icons.settings_outlined),
               ),
               IconButton(
-                tooltip: 'Notificaciones',
-                onPressed: () {},
-                icon: const Icon(Icons.notifications_none_rounded),
+                tooltip: updateAvailable
+                    ? 'Hay una actualización disponible'
+                    : 'Centro de actualizaciones',
+                onPressed: () => context.push('/actualizaciones'),
+                icon: Badge(
+                  isLabelVisible: updateAvailable,
+                  child: const Icon(Icons.system_update_alt_rounded),
+                ),
               ),
               const SizedBox(width: 8),
             ],
