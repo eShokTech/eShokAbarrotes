@@ -33,7 +33,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.50.2"
-  APP_BUILD_BASE: "0.1.0"
+  APP_BUILD_VERSION: "0.1.0.002"
   ANDROID_APPLICATION_ID: "com.eshoktech.eshok_abarrotes"
 
 jobs:
@@ -126,7 +126,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 tool/resolve_app_version.py --base "$APP_BUILD_BASE" --output "$GITHUB_OUTPUT" | tee diagnostics/app-version.log
+          python3 tool/resolve_app_version.py --version "$APP_BUILD_VERSION" --output "$GITHUB_OUTPUT" | tee diagnostics/app-version.log
 
       - name: Compilar APK de depuración
         id: apk
