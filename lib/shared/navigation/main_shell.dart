@@ -65,7 +65,6 @@ class MainShell extends ConsumerWidget {
       '/inventario/escaner' => 'Escáner de productos',
       '/inventario/precios' => 'Checador de precios',
       '/inventario/movimiento/nuevo' => 'Movimiento de inventario',
-      '/inventario/movimiento/nuevo' => 'Movimiento de inventario',
       _ => _titles[currentIndex],
     };
 

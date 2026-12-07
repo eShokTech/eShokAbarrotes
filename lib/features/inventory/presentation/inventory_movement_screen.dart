@@ -65,13 +65,21 @@ class _InventoryMovementScreenState extends ConsumerState<InventoryMovementScree
         reason: _reason.text,
         actorUserId: ref.read(authSessionProvider).userId,
       );
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        Navigator.of(context).pop(true);
+      }
     } on InventoryValidationException catch (exception) {
-      if (mounted) setState(() => _error = exception.message);
+      if (mounted) {
+        setState(() => _error = exception.message);
+      }
     } catch (_) {
-      if (mounted) setState(() => _error = 'No se pudo registrar el movimiento.');
+      if (mounted) {
+        setState(() => _error = 'No se pudo registrar el movimiento.');
+      }
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
   }
 

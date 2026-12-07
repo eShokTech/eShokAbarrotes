@@ -28,7 +28,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _selectUser() async {
-    if (_busy) return;
+    if (_busy) {
+      return;
+    }
     _usersFuture ??= ref.read(userRepositoryProvider).listActiveUsers();
 
     final selected = await showModalBottomSheet<AppUser>(
@@ -146,16 +148,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .read(userRepositoryProvider)
           .authenticatePin(user.username, _pin.text);
       if (authenticated == null) throw const InvalidCredentialsException();
-      if (mounted) ref.read(authSessionProvider).signIn(authenticated);
+      if (mounted) {
+        ref.read(authSessionProvider).signIn(authenticated);
+      }
     } on UserLockedException catch (exception) {
       if (mounted) {
         final time = TimeOfDay.fromDateTime(exception.until.toLocal());
         setState(() => _error = 'Acceso bloqueado hasta ${time.format(context)}');
       }
     } on InvalidCredentialsException {
-      if (mounted) setState(() => _error = 'PIN incorrecto.');
+      if (mounted) {
+        setState(() => _error = 'PIN incorrecto.');
+      }
     } catch (_) {
-      if (mounted) setState(() => _error = 'No pudimos validar el acceso. Inténtalo de nuevo.');
+      if (mounted) {
+        setState(() => _error = 'No pudimos validar el acceso. Inténtalo de nuevo.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -184,9 +192,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           stickyAuth: true,
         ),
       );
-      if (accepted && mounted) ref.read(authSessionProvider).signIn(user);
+      if (accepted && mounted) {
+        ref.read(authSessionProvider).signIn(user);
+      }
     } catch (_) {
-      if (mounted) setState(() => _error = 'No fue posible validar la biometría. Usa tu PIN.');
+      if (mounted) {
+        setState(() => _error = 'No fue posible validar la biometría. Usa tu PIN.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

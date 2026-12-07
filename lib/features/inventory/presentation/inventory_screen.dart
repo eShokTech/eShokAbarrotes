@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/local/app_database.dart';
 import '../../../shared/widgets/app_content.dart';
-import '../data/inventory_repository.dart';
 import '../providers/inventory_providers.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
