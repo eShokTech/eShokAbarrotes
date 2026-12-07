@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/app_startup_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/user_repository.dart';
@@ -32,6 +33,7 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
         pin: pin.text,
         role: UserRole.administrator,
       );
+      ref.invalidate(appStartupStateProvider);
       ref.read(authSessionProvider).signIn(user);
     } catch (exception) {
       setState(() {
