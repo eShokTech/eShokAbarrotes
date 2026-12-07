@@ -108,6 +108,42 @@ void main() {
     await database.close();
   });
 
+  test('migra instalaciones antiguas de stable a development sin borrar datos', () async {
+    final file = File('${temporaryDirectory.path}/migracion-canal.sqlite');
+    final initialDatabase = AppDatabase.forTesting(NativeDatabase(file));
+    final repository = BusinessSettingsRepository(initialDatabase);
+    await repository.save(
+      businessName: 'Tienda existente',
+      currencyCode: 'MXN',
+      taxEnabled: false,
+      taxRateBasisPoints: 0,
+      pricesIncludeTax: true,
+      updateChannel: 'stable',
+    );
+    await initialDatabase.into(initialDatabase.products).insert(
+      ProductsCompanion.insert(
+        id: 'migration-product',
+        name: 'Producto conservado',
+        priceCents: 1000,
+        createdAt: DateTime.utc(2026, 12, 6),
+        updatedAt: DateTime.utc(2026, 12, 6),
+      ),
+    );
+    await initialDatabase.customStatement('PRAGMA user_version = 8');
+    await initialDatabase.close();
+
+    final migratedDatabase = AppDatabase.forTesting(NativeDatabase(file));
+    final migratedSettings =
+        await BusinessSettingsRepository(migratedDatabase).getCurrent();
+    final products = await migratedDatabase.select(
+      migratedDatabase.products,
+    ).get();
+
+    expect(migratedSettings!.updateChannel, 'development');
+    expect(products.map((product) => product.id), contains('migration-product'));
+    await migratedDatabase.close();
+  });
+
   test('restablece ajustes sin borrar productos ni identificadores', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     final repository = BusinessSettingsRepository(database);
