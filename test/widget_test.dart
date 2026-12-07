@@ -277,6 +277,11 @@ void main() {
     await tester.tap(find.text('Nuevo producto'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Guardar producto'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Guardar producto'), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Guardar producto'), findsOneWidget);
@@ -311,7 +316,11 @@ void main() {
     await tester.enterText(fields.at(4), '18.50');
     await tester.enterText(fields.at(5), '25.00');
     await tester.enterText(fields.at(6), '3');
-    await tester.ensureVisible(find.text('Guardar producto'));
+    await tester.scrollUntilVisible(
+      find.text('Guardar producto'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('Guardar producto'));
     await tester.pumpAndSettle();
 
