@@ -39,7 +39,8 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
       await ref.read(appStartupStateProvider.future);
       if (!mounted) return;
       ref.read(authSessionProvider).signIn(user);
-      if (mounted) context.go('/');
+      // signIn notifica al GoRouter; el redirect abandona la pantalla de configuración
+      // cuando detecta que ya existe un Administrador autenticado.
     } catch (exception) {
       if (mounted) {
         setState(() {
