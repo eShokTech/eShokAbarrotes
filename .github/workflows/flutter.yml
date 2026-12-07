@@ -57,11 +57,37 @@ jobs:
       - name: Preparar manifiesto Android
         run: python3 tool/prepare_android.py
 
-      - name: Establecer firma de desarrollo persistente
+      - name: Restaurar o generar firma de desarrollo persistente
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$HOME/.android"
-          install -m 600 tool/keys/eshok-development-debug.keystore "$HOME/.android/debug.keystore"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && gh release view internal-dev-signing-key >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/dev-signing"
+            gh release download internal-dev-signing-key --pattern eshok-development-debug.keystore --dir "$RUNNER_TEMP/dev-signing"
+            install -m 600 "$RUNNER_TEMP/dev-signing/eshok-development-debug.keystore" "$HOME/.android/debug.keystore"
+          else
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -dname "CN=eShokAbarrotes Development,O=eShokTech,C=MX" \
+              -keyalg RSA -keysize 2048 -validity 10000
+            chmod 600 "$HOME/.android/debug.keystore"
+          fi
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
+
+      - name: Guardar firma de desarrollo para próximas compilaciones
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view internal-dev-signing-key >/dev/null 2>&1; then
+            gh release create internal-dev-signing-key \
+              "$HOME/.android/debug.keystore#eshok-development-debug.keystore" \
+              --prerelease \
+              --title "Clave pública de firma de desarrollo" \
+              --notes "Clave exclusiva para APKs de desarrollo. Nunca usar para distribución comercial."
+          fi
 
       - name: Resolver dependencias
         run: flutter pub get

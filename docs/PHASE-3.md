@@ -42,8 +42,8 @@ Esta fase se adelanta por decisión de producto del 2026-12-06. El motivo es hab
 ## Identidad de aplicación y firma de desarrollo
 - applicationId fijado en `com.eshoktech.eshok_abarrotes`.
 - versionCode usa el número de ejecución de GitHub Actions, por lo que crece de forma monotónica en el workflow.
-- Para mantener actualizaciones entre APKs de CI se usa una clave de depuración persistente de desarrollo en `tool/keys/eshok-development-debug.keystore`.
-- Esta clave es exclusivamente para pruebas internas, usa credenciales públicas de debug y no debe firmar una versión comercial ni una publicación de producción.
+- Para mantener actualizaciones entre APKs de CI se genera una clave de depuración persistente en el primer build exitoso y se conserva como asset de un GitHub Release interno separado; no se guarda en el repositorio.
+- La clave de desarrollo es deliberadamente pública y solo sirve para pruebas internas. No debe firmar una versión comercial ni una publicación de producción.
 - La versión instalada antes de esta fase se firmó con una clave efímera del runner y tenía otro applicationId. Se debe desinstalar una sola vez e instalar el nuevo APK para establecer la identidad persistente.
 - La firma de producción deberá ser independiente, privada, almacenada fuera del repositorio y gestionada mediante secretos/entorno protegido antes de cualquier distribución comercial.
 
