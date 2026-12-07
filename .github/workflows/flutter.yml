@@ -66,6 +66,7 @@ jobs:
           python3 tool/prepare_android.py 2>&1 | tee diagnostics/prepare-android.log
 
       - name: Restaurar o generar firma de desarrollo persistente
+        id: signing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -248,7 +249,7 @@ jobs:
           TESTS_OUTCOME: ${{ steps.tests.outcome }}
           APK_OUTCOME: ${{ steps.apk.outcome }}
           VERSION_OUTCOME: ${{ steps.app_version.outcome }}
-          SIGNING_OUTCOME: ${{ steps.dependencies.outcome }}
+          SIGNING_OUTCOME: ${{ steps.signing.outcome }}
         run: |
           mkdir -p diagnostics
           {

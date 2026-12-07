@@ -53,8 +53,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         onChanged: (v) => setState(() { _includeInactive = v; _reload(); })),
       const SizedBox(height: 8),
       Expanded(child: FutureBuilder<List<Product>>(future: _productsFuture, builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-        if (snapshot.hasError) return const Center(child: Text('No pudimos cargar el catálogo.'));
+        if (snapshot.connectionState == ConnectionState.waiting) { return const Center(child: CircularProgressIndicator()); }
+        if (snapshot.hasError) { return const Center(child: Text('No pudimos cargar el catálogo.')); }
         final products = snapshot.data ?? [];
         if (products.isEmpty) { return _EmptyCatalog(hasSearch: _search.text.trim().isNotEmpty, onCreate: () => _showEditor()); }
         return ListView.separated(padding: const EdgeInsets.only(bottom: 100), itemCount: products.length,
