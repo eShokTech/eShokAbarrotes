@@ -131,7 +131,7 @@ jobs:
       - name: Compilar APK de depuración
         id: apk
         env:
-          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME || '0.1.0.001' }}
+          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME || env.APP_BUILD_VERSION }}
         run: |
           mkdir -p diagnostics
           set -o pipefail
