@@ -99,6 +99,20 @@ void main() {
     await tester.enterText(find.byType(TextField).at(0), 'Propietario');
     await tester.enterText(find.byType(TextField).at(1), '123456');
     await tester.tap(find.text('Crear Administrador'));
+    await tester.pump();
+    expect(find.text('Creando cuenta...'), findsOneWidget);
+
+    // derivePinHashAsync usa Isolate.run. pumpAndSettle no espera tareas
+    // de aislamiento si no hay un frame pendiente, así que esperamos la
+    // confirmación real de la transacción fuera del reloj falso del tester.
+    await tester.runAsync(() async {
+      final deadline = DateTime.now().add(const Duration(seconds: 10));
+      while (DateTime.now().isBefore(deadline)) {
+        final users = await database.select(database.appUsers).get();
+        if (users.isNotEmpty) return;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+    });
     await tester.pumpAndSettle();
 
     final createdUsers = await database.select(database.appUsers).get();
