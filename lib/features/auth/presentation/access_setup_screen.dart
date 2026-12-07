@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_startup_state.dart';
@@ -38,6 +39,7 @@ class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen> {
       await ref.read(appStartupStateProvider.future);
       if (!mounted) return;
       ref.read(authSessionProvider).signIn(user);
+      if (mounted) context.go('/');
     } catch (exception) {
       if (mounted) {
         setState(() {
