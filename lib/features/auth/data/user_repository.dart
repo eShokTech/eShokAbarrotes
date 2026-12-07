@@ -11,6 +11,12 @@ class UserRepository {
 
   Future<List<AppUser>> listUsers() => (db.select(db.appUsers)..orderBy([(user) => OrderingTerm.asc(user.displayName)])).get();
 
+  Future<List<AppUser>> listActiveUsers() =>
+      (db.select(db.appUsers)
+            ..where((user) => user.isActive.equals(true))
+            ..orderBy([(user) => OrderingTerm.asc(user.displayName)]))
+          .get();
+
   Future<AppUser?> findById(String id) => (db.select(db.appUsers)..where((row) => row.id.equals(id))).getSingleOrNull();
 
   Future<String> _nextUsername(String displayName) async {
