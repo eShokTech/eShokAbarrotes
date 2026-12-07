@@ -289,6 +289,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('guarda un producto desde el formulario integrado', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final database = await createDatabase();
+    addTearDown(database.close);
+
+    await pumpApp(tester, database);
+    await tester.tap(navigationLabel('Inventario'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuevo producto'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Arroz 1 kg');
+    await tester.enterText(fields.at(1), 'Granos');
+    await tester.enterText(fields.at(4), '18.50');
+    await tester.enterText(fields.at(5), '25.00');
+    await tester.enterText(fields.at(6), '3');
+    await tester.ensureVisible(find.text('Guardar producto'));
+    await tester.tap(find.text('Guardar producto'));
+    await tester.pumpAndSettle();
+
+    final saved = await database.select(database.products).getSingle();
+    expect(saved.name, 'Arroz 1 kg');
+    expect(saved.barcode, isNull);
+    expect(saved.costCents, 1850);
+    expect(saved.priceCents, 2500);
+    expect(saved.minimumStock, 3);
+    expect(find.text('Catálogo de productos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('el checador consulta precios desde el catálogo local', (
     tester,
   ) async {
