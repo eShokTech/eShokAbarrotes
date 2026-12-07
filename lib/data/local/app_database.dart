@@ -55,6 +55,21 @@ class SaleLines extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+class StockMovements extends Table {
+  TextColumn get id => text()();
+  TextColumn get productId => text().references(Products, #id)();
+  TextColumn get movementType => text()();
+  IntColumn get quantity => integer()();
+  IntColumn get previousQuantity => integer()();
+  IntColumn get newQuantity => integer()();
+  TextColumn get reason => text().withLength(min: 1, max: 240)();
+  TextColumn get actorUserId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class BusinessSettings extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   TextColumn get installationId => text().withLength(min: 36, max: 36)();
@@ -134,7 +149,7 @@ class SettingsAuditLogs extends Table {
 }
 
 @DriftDatabase(
-  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs],
+  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs, StockMovements],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -143,7 +158,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -188,7 +203,7 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(businessSettings, businessSettings.appManagerInstanceId);
         await migrator.addColumn(businessSettings, businessSettings.appManagerLinkedAt);
       }
-      if (from < 9) {
+      if (from < 10) {\n        await migrator.createTable(stockMovements);\n      }\n      if (from < 9) {
         // Stable todavía no publica versiones. Las instalaciones antiguas
         // conservaban ese valor predeterminado aunque el canal de desarrollo
         // ya era el único canal distribuido.
