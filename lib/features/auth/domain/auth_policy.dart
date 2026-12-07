@@ -36,7 +36,9 @@ String usernameFromDisplayName(String value) {
     normalized = normalized.replaceAll(entry.key, entry.value);
   }
   normalized = normalized.replaceAll(RegExp(r'[^a-z0-9]+'), '.').replaceAll(RegExp(r'^\.+|\.+$'), '');
-  if (normalized.length > 32) normalized = normalized.substring(0, 32).replaceAll(RegExp(r'\.+$'), '');
+  if (normalized.length > 32) {
+    normalized = normalized.substring(0, 32).replaceAll(RegExp(r'\.+$'), '');
+  }
   return normalized.isEmpty ? 'usuario' : normalized;
 }
 

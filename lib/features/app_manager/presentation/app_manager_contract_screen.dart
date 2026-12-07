@@ -13,9 +13,13 @@ class AppManagerContractScreen extends ConsumerWidget {
       body: FutureBuilder(
         future: database.select(database.businessSettings).getSingleOrNull(),
         builder: (context, snapshot) {
-          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
           final settings = snapshot.data;
-          if (settings == null) return const Center(child: Text('Primero configura tu tienda.'));
+          if (settings == null) {
+            return const Center(child: Text('Primero configura tu tienda.'));
+          }
           return ListView(padding: const EdgeInsets.all(20), children: [
             const Icon(Icons.hub_outlined, size: 48),
             Text('Identidad de esta instalación', style: Theme.of(context).textTheme.titleLarge),

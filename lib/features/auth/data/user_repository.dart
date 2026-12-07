@@ -26,8 +26,12 @@ class UserRepository {
 
   Future<AppUser> createUser({required String displayName, required String pin, required UserRole role, String? actorUserId}) async {
     final name = displayName.trim();
-    if (name.isEmpty || name.length > 100) throw const UserValidationException('Escribe un nombre válido.');
-    if (!isValidPin(pin)) throw const UserValidationException('El PIN debe contener exactamente 6 números.');
+    if (name.isEmpty || name.length > 100) {
+      throw const UserValidationException('Escribe un nombre válido.');
+    }
+    if (!isValidPin(pin)) {
+      throw const UserValidationException('El PIN debe contener exactamente 6 números.');
+    }
     final username = await _nextUsername(name);
     final now = DateTime.now().toUtc();
     final id = _uuid.v4();
@@ -51,10 +55,14 @@ class UserRepository {
 
   Future<AppUser?> authenticatePin(String username, String pin) async {
     final user = await (db.select(db.appUsers)..where((row) => row.username.equals(normalizeUsername(username)))).getSingleOrNull();
-    if (user == null || !user.isActive) throw const InvalidCredentialsException();
+    if (user == null || !user.isActive) {
+      throw const InvalidCredentialsException();
+    }
     final now = DateTime.now().toUtc();
     final lockedUntil = user.lockedUntil;
-    if (lockedUntil != null && lockedUntil.isAfter(now)) throw UserLockedException(lockedUntil);
+    if (lockedUntil != null && lockedUntil.isAfter(now)) {
+      throw UserLockedException(lockedUntil);
+    }
 
     final actualHash = derivePinHash(pin, user.pinSalt);
     if (!constantTimeEquals(actualHash, user.pinHash)) {
@@ -93,8 +101,12 @@ class UserRepository {
 
   Future<void> setActive(String id, bool active, {String? actorUserId}) async {
     final user = await findById(id);
-    if (user == null) throw const UserValidationException('El usuario no existe.');
-    if (user.role == UserRole.owner.name && !active) throw const UserValidationException('No se puede desactivar al propietario.');
+    if (user == null) {
+      throw const UserValidationException('El usuario no existe.');
+    }
+    if (user.role == UserRole.owner.name && !active) {
+      throw const UserValidationException('No se puede desactivar al propietario.');
+    }
     await db.transaction(() async {
       await (db.update(db.appUsers)..where((row) => row.id.equals(id))).write(AppUsersCompanion(
         isActive: Value(active),

@@ -67,7 +67,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         localizedReason: 'Confirma tu identidad para entrar a eShokAbarrotes',
         options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
-      if (accepted) ref.read(authSessionProvider).signIn(user);
+      if (accepted) {
+        ref.read(authSessionProvider).signIn(user);
+      }
     } catch (_) {
       setState(() => error = 'No fue posible validar la biometría. Usa tu PIN.');
     } finally {

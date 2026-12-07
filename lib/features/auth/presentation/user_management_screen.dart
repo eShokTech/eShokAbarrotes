@@ -62,7 +62,9 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
             FilledButton(
               onPressed: () {
-                if (formKey.currentState!.validate()) Navigator.pop(dialogContext, true);
+                if (formKey.currentState!.validate()) {
+                  Navigator.pop(dialogContext, true);
+                }
               },
               child: const Text('Crear usuario'),
             ),
@@ -117,9 +119,13 @@ class _UserManagementScreenState extends ConsumerState<UserManagementScreen> {
     body: FutureBuilder<List<AppUser>>(
       future: usersFuture,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
         final users = snapshot.data!;
-        if (users.isEmpty) return const Center(child: Text('Todavía no hay usuarios.'));
+        if (users.isEmpty) {
+          return const Center(child: Text('Todavía no hay usuarios.'));
+        }
         return ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: users.length,

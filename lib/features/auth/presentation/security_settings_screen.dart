@@ -76,7 +76,9 @@ class _SecuritySettingsScreenState extends ConsumerState<SecuritySettingsScreen>
       if (value) {
         final authentication = LocalAuthentication();
         final supported = await authentication.canCheckBiometrics && await authentication.isDeviceSupported();
-        if (!supported) throw const UserValidationException('Este dispositivo no tiene biometría configurada.');
+        if (!supported) {
+          throw const UserValidationException('Este dispositivo no tiene biometría configurada.');
+        }
       }
       await repository.setBiometricEnabled(id, value, actorUserId: id);
       if (mounted) setState(() => enabled = value);
