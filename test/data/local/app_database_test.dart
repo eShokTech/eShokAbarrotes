@@ -28,6 +28,8 @@ void main() {
     expect(await database.select(database.saleLines).get(), isEmpty);
     expect(await database.select(database.businessSettings).get(), isEmpty);
     expect(await database.select(database.settingsAuditLogs).get(), isEmpty);
+    expect(await database.select(database.stockCounts).get(), isEmpty);
+    expect(await database.select(database.inventoryPreferences).get(), isEmpty);
 
     await database.close();
   });
@@ -240,5 +242,33 @@ void main() {
     expect(audit.map((entry) => entry.settingKey), contains('defaultUnit'));
 
     await database.close();
+  });
+  test('migra esquema v10 a v11 y conserva productos y movimientos', () async {
+    final file = File('${temporaryDirectory.path}/migracion-inventario-v10.sqlite');
+    final original = AppDatabase.forTesting(NativeDatabase(file));
+    await original.into(original.products).insert(ProductsCompanion.insert(
+      id: 'kept-stock-product', name: 'Producto previo', priceCents: 1200,
+      stockQuantity: const Value(6),
+      createdAt: DateTime.utc(2026, 12, 7), updatedAt: DateTime.utc(2026, 12, 7),
+    ));
+    await original.into(original.stockMovements).insert(StockMovementsCompanion.insert(
+      id: 'kept-movement', productId: 'kept-stock-product',
+      movementType: 'entry', quantity: 6, previousQuantity: 0,
+      newQuantity: 6, reason: 'Movimiento anterior', createdAt: DateTime.utc(2026, 12, 7),
+    ));
+    await original.customStatement('DROP TABLE inventory_preferences');
+    await original.customStatement('DROP TABLE stock_count_lines');
+    await original.customStatement('DROP TABLE stock_counts');
+    await original.customStatement('PRAGMA user_version = 10');
+    await original.close();
+
+    final migrated = AppDatabase.forTesting(NativeDatabase(file));
+    final product = await (migrated.select(migrated.products)..where((row) => row.id.equals('kept-stock-product'))).getSingle();
+    final movement = await (migrated.select(migrated.stockMovements)..where((row) => row.id.equals('kept-movement'))).getSingle();
+    expect(product.stockQuantity, 6);
+    expect(movement.newQuantity, 6);
+    expect(await migrated.select(migrated.stockCounts).get(), isEmpty);
+    expect(await migrated.select(migrated.inventoryPreferences).get(), isEmpty);
+    await migrated.close();
   });
 }

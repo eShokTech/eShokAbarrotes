@@ -34,7 +34,7 @@
 - **Fase 4:** usuarios, roles, PIN y biometría local. Acceso con contraseña retirado por decisión de producto.
 - **Fase 5:** contratos desacoplados para eShok App Manager. Implementación aprobada por CI #45; conexión remota real queda para Fase 15.
 - **Fase 6:** catálogo de productos y experiencia móvil. Código y CI validados; pendiente aceptación física de fluidez y actualización en dispositivo.
-- **Fase 7:** inventario. En desarrollo.
+- **Fase 7:** inventario. Implementación funcional incorporada; cierre sujeto a CI Android verde y validación física.
 - **Fase 8:** compras y proveedores.
 - **Fase 9:** POS.
 - **Fase 10:** caja y pagos.
@@ -166,8 +166,11 @@ La revisión del repositorio disponible eShokTech/eShokFixMobile no encontró un
 
 ## Fase 7: inventario y movimientos de existencias
 
-- Esquema SQLite v10 incorpora historial de movimientos de inventario.
-- Entradas, salidas y ajustes actualizan stock dentro de una transacción.
-- No se permiten existencias negativas; cada movimiento conserva cantidad anterior/nueva, motivo, actor y fecha.
-- Se agrega vista de existencias con resumen, búsqueda y registro de movimientos por producto.
-- El historial filtrable, conteos por lote, alertas configurables e integración de descuento automático con ventas permanecen pendientes de esta fase.
+- Esquema SQLite v10 incorpora movimientos; v11 agrega sesiones/líneas de conteo físico y preferencias de alertas, con migración conservadora.
+- Entradas, salidas, ajustes y conteos por lote actualizan stock dentro de transacciones.
+- No se permiten existencias negativas; cada cambio conserva cantidad anterior/nueva, motivo, actor y fecha.
+- Vista de existencias con resumen, búsqueda, estados de bajo stock y agotados.
+- Historial filtrable por producto, tipo y rango de fechas.
+- Conteos físicos por lote con captura de todos los productos y aplicación atómica de diferencias.
+- Alertas locales configurables para stock bajo y productos agotados.
+- La deducción automática por ventas se integra en Fase 9, cuando exista el flujo POS; no se simula antes de tiempo.

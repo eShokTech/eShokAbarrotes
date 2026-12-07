@@ -18,6 +18,9 @@ import '../features/bootstrap/presentation/business_setup_screen.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/inventory/presentation/inventory_screen.dart';
+import '../features/inventory/presentation/inventory_history_screen.dart';
+import '../features/inventory/presentation/inventory_counts_screen.dart';
+import '../features/inventory/presentation/inventory_count_detail_screen.dart';
 import '../features/inventory/presentation/inventory_movement_screen.dart';
 import '../features/catalog/presentation/product_editor_screen.dart';
 import '../features/catalog/presentation/barcode_scanner_screen.dart';
@@ -162,6 +165,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/inventario',
                 builder: (context, state) => const InventoryScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'historial',
+                    builder: (context, state) => const InventoryHistoryScreen(),
+                  ),
+                  GoRoute(
+                    path: 'conteos',
+                    builder: (context, state) => const InventoryCountsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: ':countId',
+                        builder: (context, state) => InventoryCountDetailScreen(
+                          countId: state.pathParameters['countId']!,
+                        ),
+                      ),
+                    ],
+                  ),
                   GoRoute(
                     path: 'movimiento/nuevo',
                     builder: (context, state) => InventoryMovementScreen(

@@ -33,7 +33,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.50.2"
-  APP_BUILD_VERSION: "0.1.0.002"
+  APP_BUILD_VERSION: "0.1.0.003"
   ANDROID_APPLICATION_ID: "com.eshoktech.eshok_abarrotes"
 
 jobs:

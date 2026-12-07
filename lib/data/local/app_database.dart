@@ -70,6 +70,38 @@ class StockMovements extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+class StockCounts extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().withLength(min: 1, max: 120)();
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  TextColumn get actorUserId => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class StockCountLines extends Table {
+  TextColumn get id => text()();
+  TextColumn get countId => text().references(StockCounts, #id)();
+  TextColumn get productId => text().references(Products, #id)();
+  IntColumn get expectedQuantity => integer()();
+  IntColumn get countedQuantity => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class InventoryPreferences extends Table {
+  IntColumn get id => integer().withDefault(const Constant(1))();
+  BoolColumn get lowStockAlertsEnabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get outOfStockAlertsEnabled => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class BusinessSettings extends Table {
   IntColumn get id => integer().withDefault(const Constant(1))();
   TextColumn get installationId => text().withLength(min: 36, max: 36)();
@@ -149,7 +181,7 @@ class SettingsAuditLogs extends Table {
 }
 
 @DriftDatabase(
-  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs, StockMovements],
+  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs, StockMovements, StockCounts, StockCountLines, InventoryPreferences],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -158,7 +190,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -205,6 +237,11 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 10) {
         await migrator.createTable(stockMovements);
+      }
+      if (from < 11) {
+        await migrator.createTable(stockCounts);
+        await migrator.createTable(stockCountLines);
+        await migrator.createTable(inventoryPreferences);
       }
       if (from < 9) {
         // Stable todavía no publica versiones. Las instalaciones antiguas
