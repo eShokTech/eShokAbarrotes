@@ -16,6 +16,7 @@ final updateServiceProvider = Provider<UpdateService>((ref) {
 /// Comprueba automáticamente si existe una versión más reciente para el canal
 /// configurado en la tienda. Riverpod conserva el resultado durante la sesión.
 final availableAppUpdateProvider = FutureProvider<AppUpdateManifest?>((ref) async {
+  final updateService = ref.watch(updateServiceProvider);
   final settings = await ref.watch(currentBusinessSettingsProvider.future);
   if (settings == null) {
     return null;
@@ -24,7 +25,7 @@ final availableAppUpdateProvider = FutureProvider<AppUpdateManifest?>((ref) asyn
   final packageInfo = await PackageInfo.fromPlatform();
   final installedVersionCode = int.tryParse(packageInfo.buildNumber) ?? 0;
 
-  return ref.watch(updateServiceProvider).checkForUpdate(
+  return updateService.checkForUpdate(
     channel: settings.updateChannel,
     installedVersionCode: installedVersionCode,
   );
