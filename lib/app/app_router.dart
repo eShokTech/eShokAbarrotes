@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/logging/app_logger.dart';
+import 'app_startup_state.dart';
 import '../data/local/app_database.dart';
 import '../data/local/app_database_provider.dart';
 import '../features/auth/domain/auth_policy.dart';
@@ -30,9 +31,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // cuando cambia la sesión sin destruir la pila de navegación activa.
   final session = ref.read(authSessionProvider);
   final database = ref.read(appDatabaseProvider);
+  final startupRefresh = _RouterRefreshNotifier();
+  void refreshRouter() => startupRefresh.refresh();
+  session.addListener(refreshRouter);
+  ref.listen(appStartupStateProvider, (previous, next) {
+    startupRefresh.refresh();
+  });
 
   final router = GoRouter(
-    refreshListenable: session,
+    refreshListenable: startupRefresh,
     initialLocation: '/',
     debugLogDiagnostics: true,
     redirect: (context, state) async {
@@ -43,6 +50,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // uri.path siempre representa la ruta solicitada completa, incluidos subniveles.
       final path = state.uri.path;
       final setupPath = path == '/configuracion-inicial';
+      AppLogger.info(
+        'redirect path=$path businessConfigured=$businessConfigured '
+        'hasUsers=$hasUsers authenticated=${session.isAuthenticated}',
+      );
 
       if (!businessConfigured) {
         return setupPath ? null : '/configuracion-inicial';
@@ -173,6 +184,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    session.removeListener(refreshRouter);
+    router.dispose();
+    startupRefresh.dispose();
+  });
   return router;
 });
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
