@@ -88,6 +88,37 @@ class BusinessSettings extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+class AppUsers extends Table {
+  TextColumn get id => text()();
+  TextColumn get displayName => text()();
+  TextColumn get username => text()();
+  TextColumn get passwordSalt => text()();
+  TextColumn get passwordHash => text()();
+  TextColumn get pinSalt => text()();
+  TextColumn get pinHash => text()();
+  TextColumn get role => text()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  BoolColumn get biometricEnabled => boolean().withDefault(const Constant(false))();
+  IntColumn get failedAttempts => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lockedUntil => dateTime().nullable()();
+  DateTimeColumn get lastLoginAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [{username}];
+}
+class UserAuditLogs extends Table {
+  TextColumn get id => text()();
+  TextColumn get actorUserId => text().nullable()();
+  TextColumn get targetUserId => text().nullable()();
+  TextColumn get action => text()();
+  TextColumn get details => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
 class SettingsAuditLogs extends Table {
   TextColumn get id => text()();
   TextColumn get settingKey => text()();
@@ -100,7 +131,7 @@ class SettingsAuditLogs extends Table {
 }
 
 @DriftDatabase(
-  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs],
+  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -109,7 +140,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -127,6 +158,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 3) {
         await migrator.createTable(settingsAuditLogs);
+      }
+      if (from < 5) {
+        await migrator.createTable(appUsers);
+        await migrator.createTable(userAuditLogs);
       }
       if (from >= 2 && from < 4) {
         await migrator.addColumn(businessSettings, businessSettings.appManagerStatus);

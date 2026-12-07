@@ -5,6 +5,11 @@ import '../core/logging/app_logger.dart';
 import '../data/local/app_database_provider.dart';
 import '../features/bootstrap/presentation/business_settings_screen.dart';
 import '../features/bootstrap/presentation/business_setup_screen.dart';
+import '../features/auth/presentation/access_setup_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/user_management_screen.dart';
+import '../features/auth/providers/auth_providers.dart';
+import '../features/auth/domain/auth_policy.dart';
 import '../features/cash/cash_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/inventory/inventory_screen.dart';
@@ -14,19 +19,28 @@ import '../shared/widgets/app_error_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final database = ref.watch(appDatabaseProvider);
+  final session = ref.watch(authSessionProvider);
   final router = GoRouter(
+    refreshListenable: session,
     initialLocation: '/',
     redirect: (context, state) async {
       final settings = await database.select(database.businessSettings).getSingleOrNull();
-      final setupPath = state.matchedLocation == '/configuracion-inicial';
-
+      final path = state.matchedLocation;
+      final setupPath = path == '/configuracion-inicial';
       if (settings == null || !settings.onboardingCompleted) {
         return setupPath ? null : '/configuracion-inicial';
       }
-
-      return setupPath ? '/' : null;
+      final users = await database.select(database.appUsers).get();
+      if (users.isEmpty) return path == '/configuracion-acceso' ? null : '/configuracion-acceso';
+      if (!session.isAuthenticated) return path == '/iniciar-sesion' ? null : '/iniciar-sesion';
+      if (path == '/configuracion-inicial' || path == '/configuracion-acceso' || path == '/iniciar-sesion') return '/';
+      if (path == '/usuarios' && !session.can(AppPermission.manageUsers)) return '/';
+      return null;
     },
     routes: [
+      GoRoute(path: '/configuracion-acceso', builder: (context, state) => const AccessSetupScreen()),
+      GoRoute(path: '/iniciar-sesion', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/usuarios', builder: (context, state) => const UserManagementScreen()),
       GoRoute(
         path: '/configuracion-inicial',
         builder: (context, state) => const BusinessSetupScreen(),

@@ -9,7 +9,7 @@
 - Operación: local, offline-first.
 - Idioma: español.
 - Moneda inicial: MXN, configurable.
-- Estado: Fase 2 completada; siguiente objetivo prioritario: actualización autónoma en Android para facilitar pruebas reales.
+- Estado: Fases 2 y 3 implementadas; Fase 4 de identidad local en validación Android.
 - Fecha de reorganización: 2026-12-06.
 
 ## Reglas no negociables
@@ -31,8 +31,8 @@
 - **Fase 1:** fundación técnica, arquitectura, navegación, accesibilidad, errores y pruebas.
 - **Fase 2:** configuración y bootstrap del negocio. **Completada.**
 - **Fase 3:** centro de actualizaciones Android desde GitHub Releases. Se adelanta para poder instalar y probar cada entrega desde la propia app.
-- **Fase 4:** usuarios, roles, PIN, contraseña y biometría. Corresponde a la antigua Fase 3.
-- **Fase 5:** contratos desacoplados para eShok App Manager. Corresponde a la antigua Fase 4.
+- **Fase 4:** usuarios, roles, PIN, contraseña y biometría local.
+- **Fase 5:** contratos desacoplados para eShok App Manager.
 - **Fase 6:** catálogo.
 - **Fase 7:** inventario.
 - **Fase 8:** compras y proveedores.
@@ -107,3 +107,14 @@ El objetivo es que el usuario pueda consultar, descargar y solicitar la instalac
 - 2026-12-06: esquema 4 agrega canal de actualizaciones y estado de vinculación local con App Manager; se implementa restablecimiento seguro sin borrar datos operativos ni IDs, se valida configuración en repositorio y se corrige migración desde esquema 1.
 - 2026-12-06: Fase 2 validada en Android CI #28: generación Drift, formato, análisis estricto, pruebas, compilación APK y publicación de artefacto exitosos.
 - 2026-12-06: reordenadas las antiguas fases 5, 3 y 4 a las nuevas fases 3, 4 y 5 respectivamente. Se adelanta el actualizador Android para permitir pruebas de instalación y actualización continua antes de desarrollar autenticación y App Manager.
+
+## Fase 4: usuarios, roles y autenticación local
+
+- Usuarios locales con contraseña y PIN, almacenamiento mediante PBKDF2-HMAC-SHA256 y salt individual.
+- Roles iniciales: propietario, administrador, cajero, inventario y consulta.
+- Bloqueo temporal después de cinco intentos incorrectos.
+- Biometría delegada al sistema operativo; no se almacenan datos biométricos.
+- Migración SQLite v4→v5 para usuarios y auditoría.
+- La fase requiere pruebas en dispositivo físico antes de considerarse cerrada.
+
+- 2026-12-07: iniciado desarrollo de Fase 4 de identidad local; el actualizador Android de Fase 3 produjo APK de desarrollo #38.

@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/providers/auth_providers.dart';
 
-class MainShell extends StatelessWidget {
+class MainShell extends ConsumerWidget {
   const MainShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -52,7 +54,7 @@ class MainShell extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = navigationShell.currentIndex;
 
     return LayoutBuilder(
@@ -79,6 +81,7 @@ class MainShell extends StatelessWidget {
               ],
             ),
             actions: [
+              IconButton(tooltip: 'Cerrar sesión', onPressed: () => ref.read(authSessionProvider).signOut(), icon: const Icon(Icons.logout)),
               IconButton(
                 tooltip: 'Configuración de la tienda',
                 onPressed: () => context.push('/configuracion'),

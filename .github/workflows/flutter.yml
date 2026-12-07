@@ -54,7 +54,7 @@ jobs:
       - name: Generar plataforma Android
         run: flutter create --org com.eshoktech --project-name eshok_abarrotes --platforms=android .
 
-      - name: Preparar manifiesto Android
+      - name: Preparar Android y autenticación biométrica
         run: python3 tool/prepare_android.py
 
       - name: Restaurar o generar firma de desarrollo persistente

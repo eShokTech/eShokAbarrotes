@@ -1,0 +1,38 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import '../data/user_repository.dart';
+import '../domain/auth_policy.dart';
+import '../providers/auth_providers.dart';
+class AccessSetupScreen extends ConsumerStatefulWidget {
+ const AccessSetupScreen({super.key});
+ @override ConsumerState<AccessSetupScreen> createState()=>_AccessSetupScreenState();
+}
+class _AccessSetupScreenState extends ConsumerState<AccessSetupScreen>{
+ final name=TextEditingController(),username=TextEditingController(),password=TextEditingController(),pin=TextEditingController();
+ bool saving=false; String? error;
+ @override void dispose(){name.dispose();username.dispose();password.dispose();pin.dispose();super.dispose();}
+ Future<void> createOwner() async{
+  setState(() { saving=true; error=null; });
+  try{
+   final user=await ref.read(userRepositoryProvider).createUser(displayName:name.text,username:username.text,password:password.text,pin:pin.text,role:UserRole.owner);
+   ref.read(authSessionProvider).signIn(user);
+  }catch(e){setState(()=>error=e is UserValidationException?e.message:'No pudimos crear el propietario.');}
+  finally{if(mounted)setState(()=>saving=false);}
+ }
+ @override Widget build(BuildContext context)=>Scaffold(
+  appBar:AppBar(title:const Text('Configurar acceso')),
+  body:Center(child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:480),child:ListView(shrinkWrap:true,padding:const EdgeInsets.all(24),children:[
+   const Icon(Icons.admin_panel_settings_outlined,size:52),
+   Text('Crea la cuenta del propietario',style:Theme.of(context).textTheme.headlineSmall),
+   const Text('Esta cuenta administra usuarios y permisos. No existe una contraseña universal.'),
+   const SizedBox(height:20),
+   TextField(controller:name,decoration:const InputDecoration(labelText:'Nombre del propietario')),
+   TextField(controller:username,autocorrect:false,decoration:const InputDecoration(labelText:'Nombre de usuario')),
+   TextField(controller:password,obscureText:true,decoration:const InputDecoration(labelText:'Contraseña (mínimo 10 caracteres)')),
+   TextField(controller:pin,obscureText:true,keyboardType:TextInputType.number,maxLength:6,decoration:const InputDecoration(labelText:'PIN de acceso (6 números)')),
+   if(error!=null)Text(error!,style:TextStyle(color:Theme.of(context).colorScheme.error)),
+   const SizedBox(height:16),
+   FilledButton(onPressed:saving?null:createOwner,child:Text(saving?'Creando cuenta...':'Crear propietario')),
+  ]))),
+ );
+}

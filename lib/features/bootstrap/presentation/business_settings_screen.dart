@@ -11,7 +11,7 @@ class BusinessSettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(currentBusinessSettingsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Configuración de la tienda')),
+      appBar: AppBar(title: const Text('Configuración de la tienda'), actions: [IconButton(tooltip: 'Usuarios y permisos', onPressed: () => context.push('/usuarios'), icon: const Icon(Icons.people_alt_outlined))]),
       body: settings.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => const Center(
