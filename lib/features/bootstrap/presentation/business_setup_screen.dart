@@ -72,7 +72,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
       ref.invalidate(currentBusinessSettingsProvider);
       ref.invalidate(appStartupStateProvider);
       await ref.read(appStartupStateProvider.future);
-      if (mounted) context.go('/');
+      if (mounted) context.go('/configuracion-acceso');
     } catch (_) {
       if (mounted) {
         setState(() {
