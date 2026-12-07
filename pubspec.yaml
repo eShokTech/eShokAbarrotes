@@ -1,7 +1,7 @@
 name: eshok_abarrotes
 description: Punto de venta móvil para tiendas de abarrotes.
 publish_to: "none"
-version: 0.1.1+2
+version: 0.1.0+1
 
 environment:
   sdk: ">=3.14.2 <4.0.0"

@@ -26,21 +26,35 @@ import '../shared/navigation/main_shell.dart';
 import '../shared/widgets/app_error_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  // Mantén una sola instancia del router. refreshListenable actualiza los redirects
-  // cuando cambia la sesión sin destruir la pila de navegación activa.
   final session = ref.read(authSessionProvider);
   final database = ref.read(appDatabaseProvider);
+  Future<({bool businessConfigured, bool hasUsers})>? startupSnapshot;
+
+  Future<({bool businessConfigured, bool hasUsers})> loadStartupSnapshot() async {
+    final settings = await database.select(database.businessSettings).getSingleOrNull();
+    final firstUser = await (database.select(database.appUsers)..limit(1)).getSingleOrNull();
+    return (
+      businessConfigured: settings != null && settings.onboardingCompleted,
+      hasUsers: firstUser != null,
+    );
+  }
+
   final router = GoRouter(
     refreshListenable: session,
     initialLocation: '/',
     debugLogDiagnostics: true,
     redirect: (context, state) async {
-      final settings = await database
-          .select(database.businessSettings)
-          .getSingleOrNull();
-      final businessConfigured =
-          settings != null && settings.onboardingCompleted;
       final path = state.uri.path;
+      startupSnapshot ??= loadStartupSnapshot();
+      var startup = await startupSnapshot!;
+
+      // Al terminar un asistente, refresca una sola vez el estado cacheado.
+      if ((!startup.businessConfigured && path != '/configuracion-inicial') ||
+          (startup.businessConfigured && !startup.hasUsers && path != '/configuracion-acceso')) {
+        startupSnapshot = loadStartupSnapshot();
+        startup = await startupSnapshot!;
+      }
+      final businessConfigured = startup.businessConfigured;
 
       AppLogger.info(
         'redirect path=$path businessConfigured=$businessConfigured '
@@ -79,9 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return null;
       }
 
-      final firstUser = await (database.select(database.appUsers)..limit(1))
-          .getSingleOrNull();
-      if (firstUser == null) {
+      if (!startup.hasUsers) {
         return path == '/configuracion-acceso'
             ? null
             : '/configuracion-acceso';

@@ -33,7 +33,7 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.50.2"
-  APP_BUILD_NAME: "0.1.1"
+  APP_BUILD_BASE: "0.1.0"
   ANDROID_APPLICATION_ID: "com.eshoktech.eshok_abarrotes"
 
 jobs:
@@ -119,8 +119,18 @@ jobs:
           set -o pipefail
           flutter test --reporter expanded 2>&1 | tee diagnostics/tests.log
 
+      - name: Resolver versión visible de la actualización
+        id: app_version
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tool/resolve_app_version.py --base "$APP_BUILD_BASE" --output "$GITHUB_OUTPUT" | tee diagnostics/app-version.log
+
       - name: Compilar APK de depuración
         id: apk
+        env:
+          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME || '0.1.0.001' }}
         run: |
           mkdir -p diagnostics
           set -o pipefail
@@ -144,6 +154,8 @@ jobs:
 
       - name: Crear manifiesto de actualización
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME }}
         run: |
           python3 tool/create_update_manifest.py \
             --apk build/eshok-abarrotes.apk \
@@ -156,6 +168,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME }}
         run: |
           TAG="dev-$GITHUB_RUN_NUMBER"
           gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
@@ -170,6 +183,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME }}
         run: |
           # Las instalaciones antiguas inspeccionan primero dev-52. Mantener
           # ahí un manifiesto puente evita que una versión vieja del actualizador
@@ -196,6 +210,7 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_BUILD_NAME: ${{ steps.app_version.outputs.APP_BUILD_NAME }}
         run: |
           TAG="legacy-channel-bridge"
           python3 tool/create_update_manifest.py \
