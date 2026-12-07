@@ -1,8 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-import 'app_startup_state.dart';
 
 import '../core/logging/app_logger.dart';
 import '../data/local/app_database.dart';
@@ -31,26 +28,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   // Mantén una sola instancia del router. refreshListenable actualiza los redirects
   // cuando cambia la sesión sin destruir la pila de navegación activa.
   final session = ref.read(authSessionProvider);
-  final startupRefresh = _RouterRefreshNotifier();
-  ref.listen(appStartupStateProvider, (previous, next) {
-    startupRefresh.refresh();
-  });
+  final database = ref.read(appDatabaseProvider);
 
   final router = GoRouter(
-    refreshListenable: Listenable.merge([session, startupRefresh]),
+    refreshListenable: session,
     initialLocation: '/',
     debugLogDiagnostics: true,
     redirect: (context, state) async {
-      final startup = await ref.read(appStartupStateProvider.future);
+      final settings = await database.select(database.businessSettings).getSingleOrNull();
+      final firstUser = await (database.select(database.appUsers)..limit(1)).getSingleOrNull();
+      final businessConfigured = settings != null && settings.onboardingCompleted;
+      final hasUsers = firstUser != null;
       // uri.path siempre representa la ruta solicitada completa, incluidos subniveles.
       final path = state.uri.path;
       final setupPath = path == '/configuracion-inicial';
 
-      if (!startup.businessConfigured) {
+      if (!businessConfigured) {
         return setupPath ? null : '/configuracion-inicial';
       }
 
-      if (!startup.hasUsers) {
+      if (!hasUsers) {
         return path == '/configuracion-acceso' ? null : '/configuracion-acceso';
       }
 
@@ -138,26 +135,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/inventario',
                 builder: (context, state) => const CatalogScreen(),
-              ),
-              GoRoute(
-                path: '/inventario/producto/nuevo',
-                builder: (context, state) => ProductEditorScreen(
-                  initialBarcode: state.uri.queryParameters['barcode'],
-                ),
-              ),
-              GoRoute(
-                path: '/inventario/producto/editar',
-                builder: (context, state) => ProductEditorScreen(
-                  product: state.extra as Product?,
-                ),
-              ),
-              GoRoute(
-                path: '/inventario/escaner',
-                builder: (context, state) => const BarcodeScannerScreen(),
-              ),
-              GoRoute(
-                path: '/inventario/precios',
-                builder: (context, state) => const PriceCheckerScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'producto/nuevo',
+                    builder: (context, state) => ProductEditorScreen(
+                      initialBarcode: state.uri.queryParameters['barcode'],
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'producto/editar',
+                    builder: (context, state) => ProductEditorScreen(
+                      product: state.extra as Product?,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'escaner',
+                    builder: (context, state) => const BarcodeScannerScreen(),
+                  ),
+                  GoRoute(
+                    path: 'precios',
+                    builder: (context, state) => const PriceCheckerScreen(),
+                  ),
+                ],
               ),
             ],
           ),
@@ -173,13 +172,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     },
   );
 
-  ref.onDispose(() {
-    router.dispose();
-    startupRefresh.dispose();
-  });
+  ref.onDispose(router.dispose);
   return router;
 });
-
-class _RouterRefreshNotifier extends ChangeNotifier {
-  void refresh() => notifyListeners();
-}
