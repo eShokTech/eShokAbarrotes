@@ -44,7 +44,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() { busy = true; error = null; });
     try {
       final authenticated = await ref.read(userRepositoryProvider).authenticatePin(user.username, pin.text);
-      if (authenticated == null) throw const InvalidCredentialsException();
+      if (authenticated == null) {
+        throw const InvalidCredentialsException();
+      }
       ref.read(authSessionProvider).signIn(authenticated);
     } on UserLockedException catch (exception) {
       if (mounted) {
@@ -52,11 +54,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         setState(() => error = 'Acceso bloqueado hasta ${time.format(context)}');
       }
     } on InvalidCredentialsException {
-      if (mounted) setState(() => error = 'PIN incorrecto.');
+      if (mounted) {
+        setState(() => error = 'PIN incorrecto.');
+      }
     } catch (_) {
-      if (mounted) setState(() => error = 'No pudimos validar el acceso. Inténtalo de nuevo.');
+      if (mounted) {
+        setState(() => error = 'No pudimos validar el acceso. Inténtalo de nuevo.');
+      }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+      }
     }
   }
 
@@ -79,7 +87,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ref.read(authSessionProvider).signIn(user);
       }
     } catch (_) {
-      if (mounted) setState(() => error = 'No fue posible validar la biometría. Usa tu PIN.');
+      if (mounted) {
+        setState(() => error = 'No fue posible validar la biometría. Usa tu PIN.');
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
