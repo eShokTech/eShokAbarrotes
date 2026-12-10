@@ -139,6 +139,33 @@ void main() {
     expect(await repository.list(includeInactive: true), hasLength(1));
   });
 
+
+  test('asigna proveedor opcional y conserva productos como artículo general', () async {
+    final now = DateTime.now().toUtc();
+    await database.into(database.suppliers).insert(SuppliersCompanion.insert(
+      id: 'supplier-1', name: 'Distribuidora Norte',
+      createdAt: now, updatedAt: now,
+    ));
+    final assigned = await repository.save(
+      name: 'Arroz 1 kg', category: 'Abarrotes', costCents: 2000,
+      priceCents: 2800, unit: 'pza', minimumStock: 4,
+      supplierId: 'supplier-1',
+    );
+    final general = await repository.save(
+      name: 'Producto general', category: 'Varios', costCents: 100,
+      priceCents: 200, unit: 'pza', minimumStock: 0,
+    );
+
+    expect(assigned.supplierId, 'supplier-1');
+    expect(general.supplierId, isNull);
+    await repository.save(
+      id: assigned.id, name: 'Arroz 1 kg', category: 'Abarrotes',
+      costCents: 2000, priceCents: 2800, unit: 'pza',
+      minimumStock: 4,
+    );
+    expect((await repository.findById(assigned.id))!.supplierId, isNull);
+  });
+
   test('convierte importes decimales a centavos sin usar double', () {
     expect(ProductRepository.parseMoneyToCents('12.50'), 1250);
     expect(ProductRepository.parseMoneyToCents('12,5'), 1250);
