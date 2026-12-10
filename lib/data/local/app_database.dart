@@ -3,9 +3,22 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 part 'app_database.g.dart';
 
+class Suppliers extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text().withLength(min: 1, max: 120)();
+  TextColumn get phone => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  DateTimeColumn get updatedAt => dateTime()();
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class Products extends Table {
   TextColumn get id => text()();
   TextColumn get name => text().withLength(min: 1, max: 160)();
+  TextColumn get supplierId => text().nullable().references(Suppliers, #id)();
   TextColumn get barcode => text().nullable()();
   TextColumn get sku => text().nullable()();
   TextColumn get category => text().withDefault(const Constant('General'))();
@@ -181,7 +194,7 @@ class SettingsAuditLogs extends Table {
 }
 
 @DriftDatabase(
-  tables: [Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs, StockMovements, StockCounts, StockCountLines, InventoryPreferences],
+  tables: [Suppliers, Products, Sales, SaleLines, BusinessSettings, SettingsAuditLogs, AppUsers, UserAuditLogs, StockMovements, StockCounts, StockCountLines, InventoryPreferences],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
@@ -190,7 +203,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -243,7 +256,7 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(stockCountLines);
         await migrator.createTable(inventoryPreferences);
       }
-      if (from < 9) {
+      if (from < 12) {\n        await migrator.createTable(suppliers);\n        await migrator.addColumn(products, products.supplierId);\n      }\n      if (from < 9) {
         // Stable todavía no publica versiones. Las instalaciones antiguas
         // conservaban ese valor predeterminado aunque el canal de desarrollo
         // ya era el único canal distribuido.
