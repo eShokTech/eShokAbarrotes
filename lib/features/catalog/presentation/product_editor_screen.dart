@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/local/app_database.dart';
 import '../../../shared/widgets/app_content.dart';
 import '../data/product_repository.dart';
-import '../providers/product_providers.dart';
+import '../providers/product_providers.dart';\nimport '../../inventory/data/supplier_repository.dart';\nimport '../../inventory/providers/supplier_providers.dart';
 
 class ProductEditorScreen extends ConsumerStatefulWidget {
   const ProductEditorScreen({super.key, this.product, this.initialBarcode});
@@ -24,12 +24,12 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
   late final _cost = TextEditingController(text: _moneyInput(widget.product?.costCents ?? 0));
   late final _price = TextEditingController(text: _moneyInput(widget.product?.priceCents ?? 0));
   late final _minimum = TextEditingController(text: (widget.product?.minimumStock ?? 0).toString());
-  late String _unit = widget.product?.unit ?? 'pza';
+  late String _unit = widget.product?.unit ?? 'pza';\n  late String? _supplierId = widget.product?.supplierId;\n  late Future<List<Supplier>> _suppliers;
   bool _saving = false;
   bool _scanning = false;
   String? _error;
 
-  static String _moneyInput(int cents) => '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
+  @override\n  void initState() {\n    super.initState();\n    _suppliers = ref.read(supplierRepositoryProvider).list(includeInactive: true);\n  }\n\n  static String _moneyInput(int cents) => '${cents ~/ 100}.${(cents % 100).toString().padLeft(2, '0')}';
 
   @override
   void dispose() {
@@ -62,7 +62,7 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
         description: _description.text, barcode: _barcode.text, sku: _sku.text,
         costCents: ProductRepository.parseMoneyToCents(_cost.text)!,
         priceCents: ProductRepository.parseMoneyToCents(_price.text)!,
-        unit: _unit, minimumStock: int.parse(_minimum.text),
+        unit: _unit, minimumStock: int.parse(_minimum.text), supplierId: _supplierId,
       );
       if (mounted) { context.pop(true); }
     } catch (exception) {
