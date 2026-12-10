@@ -92,7 +92,8 @@ class _InventoryReportsScreenState extends ConsumerState<InventoryReportsScreen>
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(p.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('$supplierName · Mínimo: ${p.minimumStock} ${p.unit}\nCosto: ${_money.format(p.costCents / 100)} · Venta: ${_money.format(p.priceCents / 100)}'),
+                  subtitle: Text('$supplierName · Mínimo: ${p.minimumStock} ${p.unit}
+Costo: ${_money.format(p.costCents / 100)} · Venta: ${_money.format(p.priceCents / 100)}'),
                   isThreeLine: true,
                   trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     Text('${p.stockQuantity} ${p.unit}', style: const TextStyle(fontWeight: FontWeight.w800)),
