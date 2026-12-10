@@ -141,6 +141,20 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             )),
           ]),
           const SizedBox(height: 8),
+          Row(children: [
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () => context.push('/inventario/proveedores'),
+              icon: const Icon(Icons.local_shipping_outlined),
+              label: const Text('Proveedores'),
+            )),
+            const SizedBox(width: 8),
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () => context.push('/inventario/reportes'),
+              icon: const Icon(Icons.assessment_outlined),
+              label: const Text('Reporte'),
+            )),
+          ]),
+          const SizedBox(height: 8),
           TextField(
             controller: _search,
             onChanged: (_) => setState(_reload),
