@@ -256,7 +256,11 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(stockCountLines);
         await migrator.createTable(inventoryPreferences);
       }
-      if (from < 12) {\n        await migrator.createTable(suppliers);\n        await migrator.addColumn(products, products.supplierId);\n      }\n      if (from < 9) {
+      if (from < 12) {
+        await migrator.createTable(suppliers);
+        await migrator.addColumn(products, products.supplierId);
+      }
+      if (from < 9) {
         // Stable todavía no publica versiones. Las instalaciones antiguas
         // conservaban ese valor predeterminado aunque el canal de desarrollo
         // ya era el único canal distribuido.
