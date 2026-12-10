@@ -71,7 +71,7 @@ class ProductRepository {
       throw const ProductValidationException('La descripción no puede superar 500 caracteres.');
     }
 
-    if (supplierId != null) {\n      final supplier = await (database.select(database.suppliers)..where((row) => row.id.equals(supplierId) & row.isActive.equals(true))).getSingleOrNull();\n      if (supplier == null) throw const ProductValidationException('El proveedor seleccionado ya no está disponible.');\n    }\n\n    final currentId = id ?? _uuid.v4();
+    if (supplierId != null) {\n      final supplier = await (database.select(database.suppliers)..where((row) => row.id.equals(supplierId))).getSingleOrNull();\n      if (supplier == null) throw const ProductValidationException('El proveedor seleccionado ya no está disponible.');\n    }\n\n    final currentId = id ?? _uuid.v4();
     if (cleanBarcode != null) {
       final duplicate = await (database.select(database.products)
             ..where((row) => row.barcode.equals(cleanBarcode)))
