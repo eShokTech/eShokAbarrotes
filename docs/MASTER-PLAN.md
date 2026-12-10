@@ -35,7 +35,7 @@
 - **Fase 5:** contratos desacoplados para eShok App Manager. Implementación aprobada por CI #45; conexión remota real queda para Fase 15.
 - **Fase 6:** catálogo de productos y experiencia móvil. Código y CI validados; pendiente aceptación física de fluidez y actualización en dispositivo.
 - **Fase 7:** inventario. Implementación funcional incorporada; cierre sujeto a CI Android verde y validación física.
-- **Fase 8:** compras y proveedores.
+- **Fase 8:** proveedores opcionales y análisis de inventario. Alcance detallado en `docs/PHASE-8.md`; sin compras ni stock máximo.
 - **Fase 9:** POS.
 - **Fase 10:** caja y pagos.
 - **Fase 11:** clientes.
@@ -174,3 +174,17 @@ La revisión del repositorio disponible eShokTech/eShokFixMobile no encontró un
 - Conteos físicos por lote con captura de todos los productos y aplicación atómica de diferencias.
 - Alertas locales configurables para stock bajo y productos agotados.
 - La deducción automática por ventas se integra en Fase 9, cuando exista el flujo POS; no se simula antes de tiempo.
+
+
+## Fase 8: proveedores opcionales y análisis de inventario
+
+- Esquema SQLite v12 agrega proveedores y relación opcional desde productos, con migración v11→v12 conservadora.
+- Registro y edición sencilla de proveedores; teléfono y notas opcionales.
+- Un producto puede no tener proveedor y se clasifica como Artículo general.
+- Reporte filtrable por todos los productos, Artículo general o proveedor.
+- El reporte presenta existencias, mínimo, costo, precio de venta, valor del inventario a costo y valor potencial de venta.
+- No se incorpora máximo de stock, órdenes de compra, recepción de mercancía ni cuentas por pagar.
+- Desactivar un proveedor conserva la relación histórica con sus productos.
+- Las métricas de rotación y productos sin movimiento se posponen hasta que Fase 9 registre ventas reales en POS.
+- Versión objetivo: 0.1.0.004.
+- La fase no se considera cerrada hasta que CI Android esté verde y se valide la migración y el flujo en dispositivo.
