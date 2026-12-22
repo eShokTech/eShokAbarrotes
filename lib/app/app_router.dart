@@ -168,6 +168,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const InventoryScreen(),
                 routes: [
                   GoRoute(
+                    path: 'proveedores',
+                    builder: (context, state) => const SuppliersScreen(),
+                  ),
+                  GoRoute(
+                    path: 'reportes',
+                    builder: (context, state) => const InventoryReportsScreen(),
+                  ),
+                  GoRoute(
                     path: 'historial',
                     builder: (context, state) => const InventoryHistoryScreen(),
                   ),
