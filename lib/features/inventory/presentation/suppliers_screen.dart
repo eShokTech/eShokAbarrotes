@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../data/local/app_database.dart';
 import '../../../shared/widgets/app_content.dart';
 import '../data/supplier_repository.dart';
 import '../providers/supplier_providers.dart';
