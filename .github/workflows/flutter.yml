@@ -94,10 +94,11 @@ jobs:
 
       - name: Generar código Drift
         id: drift
+        timeout-minutes: 8
         run: |
           mkdir -p diagnostics
           set -o pipefail
-          dart run build_runner build 2>&1 | tee diagnostics/drift.log
+          dart run build_runner build --delete-conflicting-outputs --verbose 2>&1 | tee diagnostics/drift.log
 
       - name: Aplicar formato Dart
         id: format
