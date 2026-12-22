@@ -145,6 +145,41 @@ class _ProductEditorScreenState extends ConsumerState<ProductEditorScreen> {
           decoration: const InputDecoration(labelText: 'Existencia mínima', border: OutlineInputBorder()),
           validator: (v) { final n = int.tryParse(v ?? ''); return n == null || n < 0 ? 'Escribe una cantidad válida.' : null; }),
         const SizedBox(height: 12),
+        FutureBuilder<List<Supplier>>(
+          future: _suppliers,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const LinearProgressIndicator();
+            }
+            if (snapshot.hasError) {
+              return const Text('No se pudieron cargar los proveedores.');
+            }
+            final suppliers = snapshot.data ?? const <Supplier>[];
+            return DropdownButtonFormField<String?>(
+              initialValue: _supplierId,
+              isExpanded: true,
+              decoration: const InputDecoration(
+                labelText: 'Proveedor (opcional)',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text('Artículo general'),
+                ),
+                ...suppliers.map((supplier) => DropdownMenuItem<String?>(
+                  value: supplier.id,
+                  child: Text(
+                    supplier.isActive ? supplier.name : '${supplier.name} (inactivo)',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                )),
+              ],
+              onChanged: _saving ? null : (value) => setState(() => _supplierId = value),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
         TextFormField(controller: _description, maxLength: 500, maxLines: 3,
           decoration: const InputDecoration(labelText: 'Descripción (opcional)', border: OutlineInputBorder())),
         if (_error != null) ...[const SizedBox(height: 12), Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))],
