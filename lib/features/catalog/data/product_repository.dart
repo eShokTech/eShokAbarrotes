@@ -44,6 +44,7 @@ class ProductRepository {
     required int priceCents,
     required String unit,
     required int minimumStock,
+    String? supplierId,
   }) async {
     final cleanName = name.trim();
     final cleanCategory = category.trim();
@@ -72,8 +73,14 @@ class ProductRepository {
     }
 
     if (supplierId != null) {
-      final supplier = await (database.select(database.suppliers)..where((row) => row.id.equals(supplierId))).getSingleOrNull();
-      if (supplier == null) throw const ProductValidationException('El proveedor seleccionado ya no está disponible.');
+      final supplier = await (database.select(database.suppliers)
+            ..where((row) => row.id.equals(supplierId)))
+          .getSingleOrNull();
+      if (supplier == null) {
+        throw const ProductValidationException(
+          'El proveedor seleccionado ya no está disponible.',
+        );
+      }
     }
 
     final currentId = id ?? _uuid.v4();
@@ -99,6 +106,7 @@ class ProductRepository {
       await database.into(database.products).insert(ProductsCompanion.insert(
         id: currentId,
         name: cleanName,
+        supplierId: Value(supplierId),
         barcode: Value(cleanBarcode),
         sku: Value(cleanSku),
         category: Value(cleanCategory),
@@ -118,6 +126,7 @@ class ProductRepository {
       await (database.update(database.products)..where((row) => row.id.equals(id))).write(
         ProductsCompanion(
           name: Value(cleanName),
+          supplierId: Value(supplierId),
           barcode: Value(cleanBarcode),
           sku: Value(cleanSku),
           category: Value(cleanCategory),
